@@ -35,6 +35,10 @@ export default defineConfig({
 		surge: {
 			path: "./dist/iRingo.TV.dev.sgmodule",
 			template: "./template/surge.dev.handlebars",
+			transformEgern: {
+				enable: true,
+				path: "./dist/iRingo.TV.dev.yaml",
+			},
 		},
 		loon: {
 			path: "./dist/iRingo.TV.dev.plugin",
@@ -48,6 +52,10 @@ export default defineConfig({
 			{
 				path: "./dist/iRingo.TV.dev.stoverride",
 				template: "./template/stash.dev.handlebars",
+			},
+			{
+				path: "./dist/iRingo.TV.dev.srmodule",
+				template: "./template/shadowrocket.dev.handlebars",
 			},
 		],
 		boxjsSettings: {
