@@ -27,7 +27,7 @@
 		"example": "example"
 	},
 	"scripts": {
-		"dev": "npm-run-all --parallel build:dev build:dev-args",
+		"dev": "BUILD_VERSION=dev.$(git rev-parse --short HEAD) sh -c 'npm run clean && npm run build:dev-args && npm run build:dev'",
 		"dev:pages": "wrangler pages dev --port 8787",
 		"dev:workers": "wrangler dev -c wrangler.workers.jsonc",
 		"dev:vercel": "npx vercel dev --listen 8787",
@@ -43,7 +43,10 @@
 		"build:args": "npm-run-all --serial build:release-args build:full-args build:args:rewrite",
 		"dts": "arguments-builder dts -c arguments-builder.dev.config.ts",
 		"test": "node --test tests/*.test.mjs",
-		"verify:artifacts": "node scripts/verify-artifacts.mjs"
+		"clean": "node --input-type=module -e 'import { rm } from \"node:fs/promises\"; await rm(\"dist\", { recursive: true, force: true });'",
+		"build:scripts": "rollup -c",
+		"verify:artifacts": "node scripts/verify-artifacts.mjs",
+		"update": "npm update --save"
 	},
 	"browserslist": [
 		"iOS >= 15"
