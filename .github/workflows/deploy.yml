@@ -13,6 +13,44 @@ jobs:
   debug:
     uses: ./.github/workflows/dev.yml
     secrets: inherit
+  deploy-pages:
+    needs: debug
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+      - name: Install Node Dependencies
+        uses: ./.github/actions/setup-node
+        with:
+          package-token: ${{ secrets.PACKAGE_TOKEN }}
+      - name: Deploy Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy pages --project-name tvkit --branch dev
+          wranglerVersion: "4.127.1"
+  deploy-workers:
+    needs: debug
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+      - name: Install Node Dependencies
+        uses: ./.github/actions/setup-node
+        with:
+          package-token: ${{ secrets.PACKAGE_TOKEN }}
+      - name: Deploy Cloudflare Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --minify -c wrangler.workers.jsonc
+          wranglerVersion: "4.127.1"
   deploy:
     needs: debug
     runs-on: ubuntu-latest
