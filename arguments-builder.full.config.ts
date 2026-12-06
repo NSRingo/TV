@@ -159,7 +159,7 @@ export const countries: ArgumentItem[] = Object.entries(countryNames).map(([key,
 	key: `CountryCode.${key}`,
 	name: `[${name}] 国家或地区代码`,
 	type: key === "View" ? "array" : "string",
-	defaultValue: database.TV.Settings.CountryCode[key as keyof typeof database.TV.Settings.CountryCode],
+	defaultValue: key === "View" ? database.TV.Settings.CountryCode.View.join(",") : database.TV.Settings.CountryCode[key as keyof typeof database.TV.Settings.CountryCode],
 	...(key === "View" ? { boxJsType: "text" as const, description: "按优先顺序填写地区代码，以逗号分隔，默认 SG,TW。" } : { options: countryOptions, description: "选择此分类请求使用的国家或地区；AUTO 保留原值。" }),
 }));
 

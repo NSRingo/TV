@@ -17,8 +17,9 @@ test("release stays compact while main and dev expose their respective database 
 	assert.deepEqual(full.args, argsFull);
 	for (const argumentsList of [full.args, dev.args]) assert.deepEqual(argumentsList.find(arg => arg.key === "Brands").defaultValue, database.TV.Settings.Brands);
 	for (const [key, value] of Object.entries(database.TV.Settings.CountryCode)) {
-		assert.deepEqual(dev.args.find(arg => arg.key === `CountryCode.${key}`).defaultValue, value);
-		if (key !== "Netflix") assert.deepEqual(full.args.find(arg => arg.key === `CountryCode.${key}`).defaultValue, value);
+		const expected = key === "View" ? value.join(",") : value;
+		assert.deepEqual(dev.args.find(arg => arg.key === `CountryCode.${key}`).defaultValue, expected);
+		if (key !== "Netflix") assert.deepEqual(full.args.find(arg => arg.key === `CountryCode.${key}`).defaultValue, expected);
 	}
 	assert.equal(database.Default.Settings.Storage, "PersistentStore");
 	for (const config of [release, full, dev]) assert.equal(config.args.find(arg => arg.key === "Storage").defaultValue, database.Default.Settings.Storage);
@@ -67,7 +68,7 @@ test("main BoxJs keys and defaults are generated from the main parameter set", (
 		true,
 	);
 	assert.deepEqual(settings.find(item => item.id.endsWith(".Brands")).val, database.TV.Settings.Brands);
-	assert.deepEqual(settings.find(item => item.id.endsWith(".CountryCode.View")).val, ["SG", "TW"]);
+	assert.deepEqual(settings.find(item => item.id.endsWith(".CountryCode.View")).val, "SG,TW");
 });
 
 test("argument-only Storage stays out of dev BoxJs", () => {
