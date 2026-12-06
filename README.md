@@ -6,7 +6,7 @@
 
 ## 常用设置
 
-可通过模块参数或 BoxJs 修改设置，具体可用选项以所用版本的设置界面为准。
+可通过模块参数、BoxJs 或 [官网偏好面板](https://nsringo.github.io/preferences/)修改设置，具体可用选项以所用版本的设置界面为准。
 
 | 参数 | 用途 |
 | --- | --- |
@@ -20,9 +20,9 @@
 | `Storage` | 选择设置来源，默认 `PersistentStore`。 |
 | `LogLevel` | 调整日志输出等级。 |
 
-`Brands` 控制额外的品牌入口和卡片，取消选择会停止添加对应品牌，原有内容仍保留。`Brands=[]` 或在 BoxJs 中全部取消选择，可关闭全部额外品牌。旧 `Tabs` 设置已停用，请使用 `Brands`。
+`Brands` 控制额外的品牌入口和卡片，取消选择会停止添加对应品牌，原有内容仍保留。`Brands=[]` 或在偏好面板、BoxJs 中全部取消选择，可关闭全部额外品牌。旧 `Tabs` 设置已停用，请使用 `Brands`。
 
-Netflix 入口面向 iPhone、iPad 和 Apple TV，默认关闭，可在 dev 版的 BoxJs 品牌设置中启用；main 不提供 Netflix 参数。地区和语言可以分别设置。
+Netflix 入口面向 iPhone、iPad 和 Apple TV，默认关闭，可在 dev 版的偏好面板或 BoxJs 品牌设置中启用；main 不提供 Netflix 参数。地区和语言可以分别设置。
 
 例如，只启用 F1 和 MLB，并选择简体中文：
 
