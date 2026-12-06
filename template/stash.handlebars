@@ -23,10 +23,20 @@ http:
     - "umc-tempo-api.apple.com"
     - "play-cdn.itunes.apple.com"
     - "play-edge-cdn.itunes.apple.com"
+    - "nsringo.github.io"
   url-rewrite:
     - ^https?:\/\/play-cdn\.itunes\.apple\.com https://play.itunes.apple.com header
     - ^https?:\/\/play-edge-cdn\.itunes\.apple\.com https://play-edge.itunes.apple.com header
   script:
+    - match: ^https:\/\/nsringo\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$
+      name: PreferencePanes.API
+      type: request
+      require-body: true
+      max-size: 65536
+    - match: ^https:\/\/nsringo\.github\.io\/api\/TV(?:\?.*)?$
+      name: 📺 TV.Config
+      type: request
+      require-body: false
     - match: https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/
       name: TV.request
       type: request
@@ -41,6 +51,12 @@ http:
       require-body: true
 
 script-providers:
+  PreferencePanes.API:
+    url: https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js
+    interval: 86400
+  📺 TV.Config:
+    url: https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/config.bundle.js
+    interval: 86400
   TV.request:
     url: https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/request.bundle.js
     interval: 86400

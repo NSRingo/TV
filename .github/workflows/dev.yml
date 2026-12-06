@@ -29,6 +29,8 @@ jobs:
           test -s dist/response.lumen.dev.bundle.js
       - name: Test Runtime and Configuration
         run: npm test
+        env:
+          SETTINGS_CHANNEL: dev
       - name: Check Types
         run: npx tsc --noEmit
       - name: Upload Script Bundles

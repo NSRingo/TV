@@ -16,13 +16,15 @@
 DOMAIN,known-issues.apple.com,REJECT-DROP
 
 [Rewrite]
+response if ${url} ~= /^https:\/\/nsringo\.github\.io\/api\/TV(?:\?.*)?$/i then response.body.mock_file("json", "https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/iRingo.TV.PreferencePanes.json", 200) | response.header.add(["X-PreferencePanes-Version", "Cache-Control"], ["{{@package 'version'}}", "no-store"])
 ^https?:\/\/play-cdn\.itunes\.apple\.com header https://play.itunes.apple.com
 ^https?:\/\/play-edge-cdn\.itunes\.apple\.com header https://play-edge.itunes.apple.com
 
 [Script]
+http-request ^https:\/\/nsringo\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$ requires-body=1, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js, tag=PreferencePanes.API
 http-request ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/request.bundle.js, requires-body=1, tag=📺 TV.uts.request, argument={{{scriptParams}}}
 http-response ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/response.bundle.js, requires-body=1, tag=📺 TV.uts.response, argument={{{scriptParams}}}
 http-request ^https?:\/\/umc-tempo-api\.apple\.com\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/request.bundle.js, requires-body=1, tag=📺 TV.umc.request
 
 [MITM]
-hostname = uts-api.itunes.apple.com, umc-tempo-api.apple.com, play-cdn.itunes.apple.com, play-edge-cdn.itunes.apple.com
+hostname = uts-api.itunes.apple.com, umc-tempo-api.apple.com, play-cdn.itunes.apple.com, play-edge-cdn.itunes.apple.com, nsringo.github.io

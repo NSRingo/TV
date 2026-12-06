@@ -65,7 +65,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import { readFile, writeFile } from "node:fs/promises";
-          const names = ["request.dev.bundle.js", "response.dev.bundle.js", "response.lumen.dev.bundle.js", "iRingo.TV.dev.boxjs.json", "iRingo.TV.dev.sgmodule", "iRingo.TV.dev.plugin", "iRingo.TV.dev.snippet", "iRingo.TV.dev.stoverride", "iRingo.TV.dev.srmodule", "iRingo.TV.dev.yaml"];
+          const names = ["request.dev.bundle.js", "response.dev.bundle.js", "response.lumen.dev.bundle.js", "iRingo.TV.dev.boxjs.json", "iRingo.TV.dev.PreferencePanes.json", "config.dev.bundle.js", "iRingo.TV.dev.sgmodule", "iRingo.TV.dev.plugin", "iRingo.TV.dev.snippet", "iRingo.TV.dev.stoverride", "iRingo.TV.dev.srmodule", "iRingo.TV.dev.yaml"];
           const files = Object.fromEntries(await Promise.all(names.map(async name => [name, { content: await readFile(`dist/${name}`, "utf8") }])));
           await writeFile("gist-update.json", JSON.stringify({ description: " iRingo: 📺 TV app β", files }));
           JS

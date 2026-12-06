@@ -1,0 +1,17 @@
+{
+	"id": "iRingo.TV.beta",
+	"name": " iRingo: 📺 TV β",
+	"descs_html": [
+		"请参照<a href=\"https://NSRingo.github.io/guide/apple-tv\">📺 TV</a>的使用说明进行配置"
+	],
+	"keys": [
+		"@iRingo.TV.Settings",
+		"@iRingo.TV.Caches"
+	],
+	"author": "@NSRingo",
+	"repo": "https://github.com/NSRingo/TV/tree/dev",
+	"icons": [
+		"https://developer.apple.com/assets/elements/icons/apple-tv/apple-tv-128x128.png",
+		"https://developer.apple.com/assets/elements/icons/apple-tv/apple-tv-128x128.png"
+	]
+}
