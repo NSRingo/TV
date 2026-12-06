@@ -1,11 +1,11 @@
 name: ' iRingo: 📺 TV app (Rewrite)'
 description: 全面自定义「TV app」功能
 compat_arguments:
-  endpoint: tvkit.pages.dev
+  endpoint: tvkit-crv.pages.dev
 compat_arguments_desc: |
   endpoint: [重写] 服务端点
-      ├ tvkit.pages.dev: 首选；直连；无需代理
-      ├ dev.tvkit.pages.dev: 开发版
+      ├ tvkit-crv.pages.dev: 首选；直连；无需代理
+      ├ dev.tvkit-crv.pages.dev: 开发版
       └ tvkit.nanocat.cloud: Worker 版；需要代理
 author: VirgilClyne[https://github.com/VirgilClyne]
 homepage: https://NSRingo.github.io/guide/apple-tv

@@ -101,10 +101,10 @@ test("dev offers Netflix while main keeps the other brand choices and both retir
 });
 
 test("Rewrite endpoints use the TV deployment target and preserve paths and query strings", () => {
-	assert.equal(rewrite.args[0].defaultValue, "tvkit.pages.dev");
+	assert.equal(rewrite.args[0].defaultValue, "tvkit-crv.pages.dev");
 	assert.deepEqual(
 		rewrite.args[0].options.map(option => option.key),
-		["tvkit.pages.dev", "dev.tvkit.pages.dev", "tvkit.nanocat.cloud"],
+		["tvkit-crv.pages.dev", "dev.tvkit-crv.pages.dev", "tvkit.nanocat.cloud"],
 	);
 	for (const platform of ["surge", "loon", "shadowrocket", "stash"]) {
 		const template = readFileSync(new URL(`../template/${platform}.rewrite.handlebars`, import.meta.url), "utf8");
@@ -114,10 +114,10 @@ test("Rewrite endpoints use the TV deployment target and preserve paths and quer
 			const pattern = tokens[0];
 			if (platform === "loon") assert.equal(tokens[1], "header");
 			const target = tokens[platform === "loon" ? 2 : 1];
-			const output = input.replace(new RegExp(pattern), target.replace("\\{{{endpoint}}}", "tvkit.pages.dev"));
+			const output = input.replace(new RegExp(pattern), target.replace("\\{{{endpoint}}}", "tvkit-crv.pages.dev"));
 			assert.equal(new URL(output).pathname, new URL(input).pathname);
 			assert.equal(new URL(output).search, new URL(input).search);
-			assert.equal(new URL(output).hostname, "tvkit.pages.dev");
+			assert.equal(new URL(output).hostname, "tvkit-crv.pages.dev");
 		}
 	}
 });
