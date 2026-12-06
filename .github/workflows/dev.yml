@@ -21,7 +21,7 @@ jobs:
         with:
           package-token: ${{ secrets.PACKAGE_TOKEN }}
       - name: Build Scripts
-        run: npm run build:dev
+        run: node scripts/prepare-preference-panes.mjs --dev && npm run build:dev
       - name: Verify Script Bundles
         run: |
           test -s dist/request.dev.bundle.js

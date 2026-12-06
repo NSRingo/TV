@@ -28,7 +28,7 @@ jobs:
           keep-v: "false"
           ignore-semver-check: "false"
       - name: Build Scripts
-        run: npm run build
+        run: node scripts/prepare-preference-panes.mjs && npm run build
       - name: Verify Script Bundles
         run: |
           test -s dist/request.bundle.js
