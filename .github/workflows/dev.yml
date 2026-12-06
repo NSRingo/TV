@@ -52,6 +52,14 @@ jobs:
         uses: ./.github/actions/setup-node
         with:
           package-token: ${{ secrets.PACKAGE_TOKEN }}
+      - name: Disable AppArmor for Chrome
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+      - name: Install Puppeteer Chrome
+        run: |
+          node node_modules/puppeteer/install.mjs
+          node --input-type=module -e 'import puppeteer from "puppeteer"; console.log(puppeteer.executablePath())'
+        env:
+          PUPPETEER_CACHE_DIR: ${{ runner.temp }}/puppeteer
       - name: Generate Modules
         run: npm run build:dev-args
       - name: Verify Generated Modules
@@ -60,6 +68,8 @@ jobs:
           test -s dist/iRingo.TV.dev.plugin
           test -s dist/iRingo.TV.dev.snippet
           test -s dist/iRingo.TV.dev.stoverride
+          test -s dist/iRingo.TV.dev.srmodule
+          test -s dist/iRingo.TV.dev.yaml
           test -s dist/iRingo.TV.dev.boxjs.json
       - name: Upload Modules
         uses: actions/upload-artifact@v7
