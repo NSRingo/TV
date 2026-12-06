@@ -1,4 +1,4 @@
-import { type ArgumentItem, defineConfig } from "@iringo/arguments-builder";
+import { type ArgumentItem, defineConfig } from "@nsnanocat/arguments-builder";
 import database from "./src/function/database.mjs";
 
 export const output = {

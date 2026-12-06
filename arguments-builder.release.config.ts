@@ -1,4 +1,4 @@
-import { defineConfig } from "@iringo/arguments-builder";
+import { defineConfig } from "@nsnanocat/arguments-builder";
 import { args, output } from "./arguments-builder.full.config.ts";
 
 export default defineConfig({

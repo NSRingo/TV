@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ArgumentsBuilder } from "@iringo/arguments-builder";
+import { ArgumentsBuilder } from "@nsnanocat/arguments-builder";
 import full, { args, argsFull } from "../arguments-builder.full.config.ts";
 import dev from "../arguments-builder.dev.config.ts";
 import release from "../arguments-builder.release.config.ts";

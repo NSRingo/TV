@@ -1,4 +1,4 @@
-import { type ArgumentItem, defineConfig } from "@iringo/arguments-builder";
+import { type ArgumentItem, defineConfig } from "@nsnanocat/arguments-builder";
 import database from "./src/function/database.mjs";
 import { countries, countryOptions, locale, logLevel, lumenKey, publicArgs, storage } from "./arguments-builder.full.config.ts";
 
