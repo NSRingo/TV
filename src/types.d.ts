@@ -51,7 +51,7 @@ export interface Settings {
      * - `'Lumen'` - Lumen
      * - `'Netflix'` - Netflix
      *
-     * @defaultValue ["F1","MLS","MLB","Lumen","Netflix"]
+     * @defaultValue ["F1","MLS","MLB","Lumen"]
      */
     Brands?: ('F1' | 'MLS' | 'MLB' | 'Lumen' | 'Netflix')[];
     /**

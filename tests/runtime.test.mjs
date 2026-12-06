@@ -87,6 +87,7 @@ test("Storage precedence merges nested settings and preserves database defaults"
 	globalThis.$argument = qs.parse("ThirdParty=true&CountryCode.Sports=JP&LogLevel=OFF");
 	const persistent = setENV("iRingo", "TV", database).Settings;
 	assert.equal(persistent.ThirdParty, false);
+	assert.equal(persistent.Storage, "PersistentStore");
 	assert.equal(persistent.CountryCode.Sports, "TW");
 	assert.equal(persistent.CountryCode.Kids, "US");
 	globalThis.$argument = qs.parse("Storage=Argument&ThirdParty=true&CountryCode.Sports=JP&LogLevel=OFF");
@@ -96,6 +97,7 @@ test("Storage precedence merges nested settings and preserves database defaults"
 	globalThis.$argument = qs.parse("Storage=database&ThirdParty=true&CountryCode.Sports=JP");
 	const defaults = setENV("iRingo", "TV", database).Settings;
 	assert.equal(defaults.ThirdParty, false);
+	assert.equal(defaults.Storage, "PersistentStore");
 	assert.equal(defaults.CountryCode.Sports, "US");
 	assert.equal(JSON.stringify(database), original);
 });
@@ -137,7 +139,7 @@ test("empty BoxJs and argument arrays disable brand injection with normal Storag
 		globalThis.$argument = { Storage: "Argument", Brands: [], LogLevel: "OFF" };
 		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, []);
 		globalThis.$argument = { Storage: "database", Brands: [], LogLevel: "OFF" };
-		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, ["tvs.sbd.241000", "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen", "tvs.sbd.9000"]);
+		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, ["tvs.sbd.241000", "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen"]);
 	}
 });
 

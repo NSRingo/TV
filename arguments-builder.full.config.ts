@@ -33,7 +33,7 @@ export const output = {
 	},
 };
 
-const publicArgs: ArgumentItem[] = [
+export const publicArgs: ArgumentItem[] = [
 	{
 		key: "ThirdParty",
 		name: "启用第三方 App 与 TV app 关联功能",
@@ -48,28 +48,28 @@ const publicArgs: ArgumentItem[] = [
 		type: "boolean",
 		description: "是否绕过播放列表所使用域名的证书固定校验功能，从而恢复对DualSubs的双语字幕支持。",
 	},
-
-	{
-		key: "LogLevel",
-		name: "[调试] 日志等级",
-		type: "string",
-		defaultValue: "WARN",
-		description: "选择脚本日志的输出等级，低于所选等级的日志将全部输出。",
-		options: [
-			{ key: "OFF", label: "🔴 关闭" },
-			{ key: "ERROR", label: "❌ 错误" },
-			{ key: "WARN", label: "⚠️ 警告" },
-			{ key: "INFO", label: "ℹ️ 信息" },
-			{ key: "DEBUG", label: "🅱️ 调试" },
-			{ key: "ALL", label: "全部" },
-		],
-	},
 ];
 
-const storage: ArgumentItem = {
+export const logLevel: ArgumentItem = {
+	key: "LogLevel",
+	name: "[调试] 日志等级",
+	type: "string",
+	defaultValue: "WARN",
+	description: "选择脚本日志的输出等级，低于所选等级的日志将全部输出。",
+	options: [
+		{ key: "OFF", label: "🔴 关闭" },
+		{ key: "ERROR", label: "❌ 错误" },
+		{ key: "WARN", label: "⚠️ 警告" },
+		{ key: "INFO", label: "ℹ️ 信息" },
+		{ key: "DEBUG", label: "🅱️ 调试" },
+		{ key: "ALL", label: "全部" },
+	],
+};
+
+export const storage: ArgumentItem = {
 	key: "Storage",
 	name: "[储存] 配置类型",
-	defaultValue: "PersistentStore",
+	defaultValue: database.Default.Settings.Storage,
 	type: "string",
 	exclude: ["boxjs"],
 	options: [
@@ -80,7 +80,7 @@ const storage: ArgumentItem = {
 	description: "默认使用 PersistentStore，配置优先级为 database -> $argument -> PersistentStore (BoxJS)；选择 Argument 时为 database -> PersistentStore (BoxJS) -> $argument。",
 };
 
-const locale: ArgumentItem = {
+export const locale: ArgumentItem = {
 	key: "Locale",
 	name: "语言",
 	type: "string",
@@ -108,15 +108,14 @@ const brands: ArgumentItem = {
 	defaultValue: database.TV.Settings.Brands,
 	options: [
 		{ key: "F1", label: "F1（一级方程式赛车）" },
-		{ key: "MLS", label: "MLS" },
+		{ key: "MLS", label: "MLS（Major League Soccer）" },
 		{ key: "MLB", label: "MLB（Friday Night Baseball）" },
 		{ key: "Lumen", label: "Lumen" },
-		{ key: "Netflix", label: "Netflix" },
 	],
 	description: "选择要注入的品牌，多个值以逗号分隔；自动选择注入位置，保留原站已有导航与卡片。",
 };
 
-const lumenKey: ArgumentItem = {
+export const lumenKey: ArgumentItem = {
 	key: "LumenKey",
 	name: "[Lumen] 搜索鉴权 X-Lumen-Key",
 	type: "string",
@@ -124,7 +123,7 @@ const lumenKey: ArgumentItem = {
 	description: "可选，填写 Lumen 官方模块中 X-Lumen-Key 的值；留空时跳过搜索中的 Lumen 频道入口与影视结果。",
 };
 
-const countryOptions = [
+export const countryOptions = [
 	{ key: "AUTO", label: "自动（保留原请求地区）" },
 	{ key: "CN", label: "中国大陆" },
 	{ key: "HK", label: "中国香港" },
@@ -145,7 +144,6 @@ const countryNames: Record<string, string> = {
 	View: "内容详情地区优先级",
 	WatchNow: "主页",
 	Channels: "频道与 App",
-	Netflix: "Netflix",
 	Originals: "Apple TV+",
 	Sports: "体育节目",
 	Kids: "儿童",
@@ -157,15 +155,15 @@ const countryNames: Record<string, string> = {
 	Others: "其他",
 };
 
-const countries: ArgumentItem[] = Object.entries(database.TV.Settings.CountryCode).map(([key, defaultValue]) => ({
+export const countries: ArgumentItem[] = Object.entries(countryNames).map(([key, name]) => ({
 	key: `CountryCode.${key}`,
-	name: `[${countryNames[key]}] 国家或地区代码`,
+	name: `[${name}] 国家或地区代码`,
 	type: key === "View" ? "array" : "string",
-	defaultValue,
+	defaultValue: database.TV.Settings.CountryCode[key as keyof typeof database.TV.Settings.CountryCode],
 	...(key === "View" ? { boxJsType: "text" as const, description: "按优先顺序填写地区代码，以逗号分隔，默认 SG,TW。" } : { options: countryOptions, description: "选择此分类请求使用的国家或地区；AUTO 保留原值。" }),
 }));
 
-export const args: ArgumentItem[] = [...publicArgs.slice(0, 2), locale, lumenKey, storage, publicArgs[2]];
-export const argsFull: ArgumentItem[] = [...publicArgs.slice(0, 2), locale, brands, lumenKey, ...countries, storage, publicArgs[2]];
+export const args: ArgumentItem[] = [...publicArgs, locale, lumenKey, storage, logLevel];
+export const argsFull: ArgumentItem[] = [...publicArgs, locale, brands, lumenKey, ...countries, storage, logLevel];
 
 export default defineConfig({ output, args: argsFull });

@@ -8,17 +8,20 @@ import release from "../arguments-builder.release.config.ts";
 import rewrite from "../arguments-builder.rewrite.config.ts";
 import database from "../src/function/database.mjs";
 
-test("release stays compact while full/dev expose database settings", () => {
+test("release stays compact while main and dev expose their respective database settings", () => {
 	assert.deepEqual(
 		args.map(arg => arg.key),
 		["ThirdParty", "isWorkaroundSSLPinning", "Locale", "LumenKey", "Storage", "LogLevel"],
 	);
 	assert.deepEqual(release.args, args);
-	assert.deepEqual(dev.args, argsFull);
 	assert.deepEqual(full.args, argsFull);
-	assert.deepEqual(argsFull.find(arg => arg.key === "Brands").defaultValue, database.TV.Settings.Brands);
-	for (const [key, value] of Object.entries(database.TV.Settings.CountryCode)) assert.deepEqual(argsFull.find(arg => arg.key === `CountryCode.${key}`).defaultValue, value);
-	assert.equal(argsFull.find(arg => arg.key === "Storage").defaultValue, "PersistentStore");
+	for (const argumentsList of [full.args, dev.args]) assert.deepEqual(argumentsList.find(arg => arg.key === "Brands").defaultValue, database.TV.Settings.Brands);
+	for (const [key, value] of Object.entries(database.TV.Settings.CountryCode)) {
+		assert.deepEqual(dev.args.find(arg => arg.key === `CountryCode.${key}`).defaultValue, value);
+		if (key !== "Netflix") assert.deepEqual(full.args.find(arg => arg.key === `CountryCode.${key}`).defaultValue, value);
+	}
+	assert.equal(database.Default.Settings.Storage, "PersistentStore");
+	for (const config of [release, full, dev]) assert.equal(config.args.find(arg => arg.key === "Storage").defaultValue, database.Default.Settings.Storage);
 });
 
 test("language defaults to AUTO across release, full, dev and BoxJs settings", () => {
@@ -32,14 +35,16 @@ test("language defaults to AUTO across release, full, dev and BoxJs settings", (
 	assert.equal(settings.find(({ id }) => id === "@iRingo.TV.Settings.Locale").val, "AUTO");
 });
 
-test("Netflix exposes the standard country setting with US as its default", () => {
-	const argument = argsFull.find(({ key }) => key === "CountryCode.Netflix");
+test("only dev exposes the Netflix country setting with US as its default", () => {
+	const argument = dev.args.find(({ key }) => key === "CountryCode.Netflix");
 	assert.equal(argument.name, "[Netflix] 国家或地区代码");
 	assert.equal(argument.defaultValue, "US");
 	assert.equal(argument.options[0].key, "AUTO");
-	const setting = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings").find(({ id }) => id === "@iRingo.TV.Settings.CountryCode.Netflix");
+	assert.equal(argsFull.some(({ key }) => key === "CountryCode.Netflix"), false);
+	const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings").find(({ id }) => id === "@iRingo.TV.Settings.CountryCode.Netflix");
 	assert.equal(setting.val, "US");
 	assert.equal(setting.type, "selects");
+	assert.equal(new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings").some(({ id }) => id === "@iRingo.TV.Settings.CountryCode.Netflix"), false);
 });
 
 test("Lumen search authentication is optional and exposed across all settings", () => {
@@ -51,7 +56,7 @@ test("Lumen search authentication is optional and exposed across all settings", 
 	}
 });
 
-test("BoxJs keys and defaults are generated from the full parameter set", () => {
+test("main BoxJs keys and defaults are generated from the main parameter set", () => {
 	const settings = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings");
 	assert.equal(
 		settings.some(item => item.id.endsWith(".Storage")),
@@ -65,21 +70,33 @@ test("BoxJs keys and defaults are generated from the full parameter set", () => 
 	assert.deepEqual(settings.find(item => item.id.endsWith(".CountryCode.View")).val, ["SG", "TW"]);
 });
 
-test("brand selection exposes only supported brands and retires Tabs", () => {
+test("argument-only Storage stays out of dev BoxJs", () => {
+	const devSettings = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings");
+	assert.equal(devSettings.some(item => item.id.endsWith(".Storage")), false);
+});
+
+test("dev offers Netflix while main keeps the other brand choices and both retire Tabs", () => {
+	assert.deepEqual(
+		dev.args.find(({ key }) => key === "Brands").options.map(({ key }) => key),
+		["F1", "MLS", "MLB", "Lumen", "Netflix"],
+	);
 	assert.deepEqual(
 		argsFull.find(({ key }) => key === "Brands").options.map(({ key }) => key),
-		["F1", "MLS", "MLB", "Lumen", "Netflix"],
+		["F1", "MLS", "MLB", "Lumen"],
 	);
 	for (const config of [release, full, dev])
 		assert.equal(
 			config.args.some(({ key }) => key === "Tabs"),
 			false,
 		);
-	const settings = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings");
-	assert.equal(
-		settings.some(({ id }) => id.endsWith(".Tabs")),
-		false,
-	);
+	for (const argumentsList of [argsFull, dev.args]) {
+		const settings = new ArgumentsBuilder({ args: argumentsList }).buildBoxJsSettings("@iRingo.TV.Settings");
+		assert.equal(settings.find(({ id }) => id.endsWith(".Brands")).items.find(({ key }) => key === "MLS").label, "MLS（Major League Soccer）");
+		assert.equal(
+			settings.some(({ id }) => id.endsWith(".Tabs")),
+			false,
+		);
+	}
 });
 
 test("Rewrite endpoints use the TV deployment target and preserve paths and query strings", () => {

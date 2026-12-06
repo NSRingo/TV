@@ -5,7 +5,7 @@ export default {
 			isWorkaroundSSLPinning: true,
 			Locale: "AUTO",
 			LumenKey: "",
-			Brands: ["F1", "MLS", "MLB", "Lumen", "Netflix"],
+			Brands: ["F1", "MLS", "MLB", "Lumen"],
 			CountryCode: { Configs: "AUTO", Settings: "AUTO", View: ["SG", "TW"], WatchNow: "AUTO", Channels: "AUTO", Netflix: "US", Originals: "AUTO", Sports: "US", Kids: "US", Store: "AUTO", Movies: "AUTO", TV: "AUTO", Persons: "SG", Search: "AUTO", Others: "AUTO" },
 		},
 		Configs: {
@@ -19,7 +19,7 @@ export default {
 		},
 	},
 	Default: {
-		Settings: { LogLevel: "WARN" },
+		Settings: { Storage: "PersistentStore", LogLevel: "WARN" },
 		Configs: {
 			Storefront: {
 				AE: "143481",

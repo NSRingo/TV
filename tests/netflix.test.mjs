@@ -142,7 +142,7 @@ for (const [variant, processResponse, processRequest] of [
 		["Netflix", [id]],
 		["Lumen", [lumen]],
 		["[]", []],
-		[null, [lumen, id]],
+		[null, [lumen]],
 	]) {
 		test(`${variant}: Netflix selection ${brands ?? "default"} follows existing Brands rules`, async t => {
 			const actual = await replay(t, processResponse, "/uts/v3/configurations", { data: { applicationProps: { tabs: [{ type: "Library" }] } } }, "atv", brands);
