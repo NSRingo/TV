@@ -62,6 +62,8 @@ jobs:
           PUPPETEER_CACHE_DIR: ${{ runner.temp }}/puppeteer
       - name: Generate Modules
         run: npm run build:dev-args
+        env:
+          PUPPETEER_CACHE_DIR: ${{ runner.temp }}/puppeteer
       - name: Verify Generated Modules
         run: |
           test -s dist/iRingo.TV.dev.sgmodule
