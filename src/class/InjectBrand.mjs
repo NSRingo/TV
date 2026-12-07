@@ -644,15 +644,17 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * 按配置补入已有频道行和 moretv；苹果与第三方使用各自位置。
-	 * 没有目标行时保持正文原样，不创建首页行。
+	 * 按配置补入频道卡片；缺少频道和 App section 时自动创建，保留其他行。
+	 * Supplement selected channel cards, creating the Channels and Apps section when absent while preserving other shelves.
 	 * @param {Object} body - 原响应正文，同时读写 `body.data.canvas.shelves` 和 `body.data.channels`。
 	 * @param {BrandContext} options - 本次请求上下文；使用已启用的品牌配置补入卡片 / Request context; supplement cards from the enabled brand configurations.
 	 * @returns {Object} 原 body 引用。
 	 */
 	InjectWatchNowLockup(body, options) {
 		const configs = this.#Config.brands;
-		for (const shelf of body.data?.canvas?.shelves ?? []) {
+		const shelves = body.data?.canvas?.shelves ?? [];
+		let channelsAndApps;
+		for (const shelf of shelves) {
 			switch (shelf.displayType) {
 				case "channelLockup":
 				case "brandLockup":
@@ -662,19 +664,23 @@ export default class InjectBrand {
 					}
 					break;
 				case "doorLockupWithSections":
-					for (const section of shelf.sections ?? []) {
-						switch (section.id) {
-							case "uts.shlfsect.moretv":
-								const channels = configs.filter(({ brandType }) => brandType);
-								if (channels.length) {
-									body.data.channels ??= {};
-									this.#InjectCards(body.data.channels, section, channels, options, "tahoma_watchnow");
-								}
-								break;
-						}
-					}
+					channelsAndApps ??= shelf.sections?.find(({ id }) => id === "uts.shlfsect.moretv");
 					break;
 			}
+		}
+		const channels = configs.filter(({ brandType }) => brandType);
+		if (channels.length) {
+			if (!channelsAndApps) {
+				_.set(body, "data.canvas.shelves", shelves);
+				channelsAndApps = this.#Localize({ id: "uts.shlfsect.moretv", title: this.#Config.ChannelsAndApps.title, items: [] }, ["title"], options.locale);
+				const door = shelves.find(({ displayType }) => displayType === "doorLockupWithSections");
+				if (door) {
+					door.sections ??= [];
+					door.sections.push(channelsAndApps);
+				} else shelves.push({ id: "uts.col.MyTv", displayType: "doorLockupWithSections", header: { supportsSeeAllView: false }, sections: [channelsAndApps] });
+			}
+			body.data.channels ??= {};
+			this.#InjectCards(body.data.channels, channelsAndApps, channels, options, "tahoma_watchnow");
 		}
 		return body;
 	}
@@ -1111,7 +1117,7 @@ export default class InjectBrand {
 				return this.#Localize(brand, ["name", "title"], locale);
 			}
 		}
-		const brand = {
+		const brand = Object.assign(state ?? {}, {
 			...state,
 			id: config.id,
 			name: config.name,
@@ -1149,7 +1155,7 @@ export default class InjectBrand {
 			isWatchlistEnabled: config.isWatchlistEnabled ?? state?.isWatchlistEnabled ?? false,
 			shouldTrackPlayActivity: config.shouldTrackPlayActivity ?? state?.shouldTrackPlayActivity ?? false,
 			images: { ...state?.images, ...Object.fromEntries(Object.entries(images).map(([key, image]) => [key, { ...image }])) },
-		};
+		});
 		return this.#Localize(brand, ["name", "title"], locale);
 	}
 }

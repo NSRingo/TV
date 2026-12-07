@@ -69,7 +69,22 @@ test("sports switches control supplementation without removing original cards", 
 	assert.equal(missing[0].id, anchorId);
 });
 
-test("pages without the sports row or popular-movies anchor stay unchanged", () => {
+for (const id of ids) {
+	test(`single sports selection ${id} creates its row at the popular-movies anchor`, () => {
+		const shelves = [{ id: anchorId, items: [] }];
+		const channels = {};
+		const selected = { ...options.settings, Brands: [id] };
+		new InjectBrand({ settings: selected }).InjectBrick(shelves, channels, { ...options, settings: selected });
+		assert.equal(shelves.length, 2);
+		assert.equal(shelves[0].id, official.id);
+		assert.equal(shelves[1].id, anchorId);
+		assert.deepEqual(shelves[0].items.map(({ id }) => id), [id]);
+		if (id === ids[2]) assert.deepEqual(channels, {});
+		else assert.equal(channels[id].id, id);
+	});
+}
+
+test("sports selection without a sports row or popular-movies anchor leaves shelves unchanged", () => {
 	for (const shelves of [[], [{ id: "unrelated", displayType: "brick", items: [] }]]) {
 		const before = structuredClone(shelves);
 		const channels = {};
@@ -150,7 +165,7 @@ for (const [variant, processResponse] of [
 				const actual = JSON.parse(response.body);
 				assert.deepEqual(
 					actual.data.canvas.shelves.map(({ id }) => id),
-					["before", official.id, anchorId],
+					["before", official.id, anchorId, "uts.col.MyTv"],
 				);
 				assert.deepEqual(actual.data.canvas.shelves[0], body.data.canvas.shelves[0]);
 				assert.deepEqual(actual.data.canvas.shelves[2], body.data.canvas.shelves[1]);

@@ -330,7 +330,7 @@ test("all legacy home lockups and matching door sections are injected together",
 	}
 });
 
-test("home without a target leaves the complete body unchanged", async t => {
+test("deselected home brands leave bodies without a target unchanged", async t => {
 	for (const body of [
 		{},
 		{
@@ -344,9 +344,32 @@ test("home without a target leaves the complete body unchanged", async t => {
 			},
 		},
 	]) {
-		assert.deepEqual(await replay(t, "/uts/v3/canvases/Roots/watchNow", body), body);
+		assert.deepEqual(await replay(t, "/uts/v3/canvases/Roots/watchNow", body, "", ResponseDev, "Brands=[]&LogLevel=OFF"), body);
 	}
 });
+
+for (const [variant, response, brands] of [
+	["release", ResponseRelease, ["Lumen"]],
+	["dev", ResponseDev, ["Lumen", "Netflix"]],
+]) {
+	for (const brand of brands) {
+		test(`${variant}: ${brand} creates the home Channels and Apps section when its structure is missing`, async t => {
+			const id = brand === "Netflix" ? "tvs.sbd.9000" : brandId;
+			for (const body of [{}, { data: { canvas: { shelves: [{ displayType: "doorLockupWithSections", sections: [{ id: "other", items: [{ id: "keep" }] }] }] } } }]) {
+				const argument = `Brands=${brand}&LogLevel=OFF`;
+				const actual = await replay(t, "/uts/v3/canvases/Roots/watchNow", body, "sf=143441&pfm=ipad", response, argument);
+				const shelf = actual.data.canvas.shelves.find(({ sections }) => sections?.some(({ id }) => id === "uts.shlfsect.moretv"));
+				assert.equal(shelf.displayType, "doorLockupWithSections");
+				if (!body.data) assert.deepEqual(shelf.header, { supportsSeeAllView: false });
+				const section = shelf.sections.find(({ id }) => id === "uts.shlfsect.moretv");
+				assert.equal(section.title, "Channels & Apps");
+				assert.deepEqual(section.items.map(({ id }) => id), [id]);
+				assert.equal(actual.data.channels[id].id, id);
+				assert.deepEqual(await replay(t, "/uts/v3/canvases/Roots/watchNow", actual, "sf=143441&pfm=ipad", response, argument), actual);
+			}
+		});
+	}
+}
 
 test("home injection retains the existing playable URL workaround", async t => {
 	const actual = await replay(t, "/uts/v3/canvases/Roots/tahoma_watchnow", { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [] }, { items: [{ playable: { assets: { hlsUrl: "https://play.itunes.apple.com/test.m3u8" } } }] }] } } });
