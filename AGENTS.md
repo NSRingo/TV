@@ -58,6 +58,7 @@
 - JavaScript/TypeScript 代码必须遵循仓库 Biome 配置与既有代码风格。
 - 缩进、引号、行尾与 import 组织方式沿用现有约定。
 - 对外接口与非直观实现必须提供完整 JSDoc。
+- 除参数校验、运行环境保护等真正前置条件的 guard clause 外，不得使用 early return 或 early break 跳过正常业务分支；业务选择、匹配结果和空结果应使用 `if…else`、`switch` 代码块等表达主流程，不得包装成 guard。`switch` 分支正常终止所需的 `break` 不受此限制。
 - 未经明确要求，不新增与现有导出结构不匹配的目录层级、封装层或中间适配层。
 
 #### 测试与文档
