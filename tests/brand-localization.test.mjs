@@ -101,14 +101,14 @@ for (const sample of fixture.samples) {
 		t.mock.method(globalThis, "fetch", async () => new globalThis.Response(JSON.stringify({ items: [] }), { status: 200 }));
 		globalThis.fetch.cookieJar = {};
 		const injector = new InjectBrand({ settings });
-		const options = { ...context, locale: sample.locale, pathname: "/uts/v3/shelves/uts.col.search.BR", searchTerm: "Lumen", topResultsOnly: false, lumenKey: "test-key" };
+		const options = { ...context, locale: sample.locale, searchTerm: "Lumen" };
 		const body = {};
-		await injector.InjectSearch(body, options);
+		await injector.InjectBrandResults(body, options);
 		assert.equal(body.data.shelf.title, sample.channelsAndApps.title);
 		assert.equal(body.data.shelf.header.title, sample.channelsAndApps.title);
 		const shelf = { id: "uts.col.search.BR", header: { title: sample.channelsAndApps.title }, items: [] };
 		const header = structuredClone(shelf.header);
-		await injector.InjectSearch({ data: { shelf } }, options);
+		await injector.InjectBrandResults({ data: { shelf } }, options);
 		assert.deepEqual(shelf.header, header);
 	});
 }

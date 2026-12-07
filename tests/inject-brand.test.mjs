@@ -76,8 +76,8 @@ test("one instance searches concurrently with method-local context and mutates t
 	const shelf = { id: "uts.col.search.TR", items: [{ id: "original" }] };
 	const shelfBody = { data: { shelf } };
 	const [canvasResult, shelfResult] = await Promise.all([
-		injector.InjectSearch(canvasBody, { pfm: "ipad", region: "tw", settings, pathname: "/uts/v3/search", searchTerm: "Lumen", topResultsOnly: false, lumenKey: "tablet-key" }),
-		injector.InjectSearch(shelfBody, { pfm: "desktop", region: "us", settings, pathname: "/uts/v3/shelves/uts.col.search.TR", searchTerm: "Dune", topResultsOnly: true, lumenKey: "desktop-key" }),
+		injector.InjectSearch(canvasBody, { pfm: "ipad", region: "tw", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey: "tablet-key" }),
+		injector.InjectTopResults(shelfBody, { pfm: "desktop", region: "us", settings, searchTerm: "Dune", lumenKey: "desktop-key" }),
 	]);
 	assert.equal(canvasResult, canvasBody);
 	assert.equal(canvasBody.data.canvas.shelves, shelves);
@@ -114,12 +114,12 @@ for (const fixture of channelTypes.samples) {
 			["/uts/v3/canvases/Roots/tahoma_watchnow", "InjectWatchNowLockup", { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [] }] } } }, body => body.data.canvas.shelves[0].items[0]],
 			["/uts/v3/search/landing", "InjectSearchLanding", {}, body => body.data.canvas.shelves[0].items[0]],
 			["/uts/v3/search", "InjectSearch", {}, body => body.data.canvas.shelves.find(({ id }) => id === "uts.col.search.BR").items[0]],
-			["/uts/v3/shelves/uts.col.search.TR", "InjectSearch", {}, body => body.data.shelf.items[0]],
-			["/uts/v3/shelves/uts.col.search.BR", "InjectSearch", {}, body => body.data.shelf.items[0]],
+			["/uts/v3/shelves/uts.col.search.TR", "InjectTopResults", {}, body => body.data.shelf.items[0]],
+			["/uts/v3/shelves/uts.col.search.BR", "InjectBrandResults", {}, body => body.data.shelf.items[0]],
 		];
 		for (const [path, method, body, itemOf] of cases) {
 			const injector = new InjectBrand({ settings });
-			await injector[method](body, method === "InjectSearch" ? { pfm: fixture.pfm, region: "us", settings, pathname: path, searchTerm: "Lumen", topResultsOnly: false, lumenKey } : { pfm: fixture.pfm, region: "us", settings });
+			await injector[method](body, method === "InjectSearch" || method === "InjectTopResults" || method === "InjectBrandResults" ? { pfm: fixture.pfm, region: "us", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey } : { pfm: fixture.pfm, region: "us", settings });
 			const brand = itemOf(body);
 			assert.equal(brand.id, brandId);
 			assert.equal(brand.name, "Lumen");
@@ -144,7 +144,7 @@ test("existing Lumen subscription, consent, installation and pin state is preser
 		const injector = new InjectBrand({ settings });
 		const state = { isConsented: false, isInstalled: false, isSubscribed: false, isPinned: true };
 		const body = { data: { channels: { [brandId]: { id: brandId, ...state } }, canvas: { shelves } } };
-		await injector[method](body, method === "InjectSearch" ? { pfm: "desktop", region: "us", settings, pathname: path, searchTerm: "Lumen", topResultsOnly: false, lumenKey } : { pfm: "desktop", region: "us", settings });
+		await injector[method](body, method === "InjectSearch" || method === "InjectTopResults" || method === "InjectBrandResults" ? { pfm: "desktop", region: "us", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey } : { pfm: "desktop", region: "us", settings });
 		const brand = body.data.channels[brandId];
 		assert.deepEqual(Object.fromEntries(Object.keys(state).map(key => [key, brand[key]])), state);
 		assert.equal(brand.isApSubscription, true);
@@ -415,18 +415,48 @@ test("landing handles Brand-only grids and creates a grid without modifying unre
 	assert.equal(empty.data.canvas.shelves[0].items[0].id, brandId);
 });
 
-test("missing or blank Lumen credentials preserve every search response without backend requests", async t => {
+test("missing or blank Lumen credentials preserve unrelated search responses without backend requests", async t => {
 	const requests = backend(t);
-	for (const argument of ["LogLevel=OFF", "LumenKey=&LogLevel=OFF", 'LumenKey=""&LogLevel=OFF', "LumenKey=+%20+&LogLevel=OFF"]) {
-		for (const term of ["Lumen", "名侦探柯南"]) {
-			for (const [path, body, topResultsOnly] of [
-				["/uts/v3/search", fixtures.search.find(({ stage }) => stage !== "landing").body, false],
-				["/uts/v3/search", { data: { canvas: { shelves: [{ id: "uts.col.search.TR", items: [{ id: "apple" }], nextToken: "keep" }] } } }, true],
-				["/uts/v3/shelves/uts.col.search.TR", { data: { shelf: { id: "uts.col.search.TR", items: [{ id: "apple" }], nextToken: "keep" } } }, false],
-				["/uts/v3/shelves/uts.col.search.BR", { data: { shelf: { id: "uts.col.search.BR", items: [{ id: "disney" }], nextToken: "keep" } } }, false],
-			]) {
-				const query = new URLSearchParams({ searchTerm: term, topResultsOnly: String(topResultsOnly) });
-				assert.deepEqual(await replay(t, path, body, query.toString(), ResponseDev, argument), body);
+	for (const response of [ResponseRelease, ResponseDev]) {
+		for (const argument of ["LogLevel=OFF", "LumenKey=&LogLevel=OFF", 'LumenKey=""&LogLevel=OFF', "LumenKey=+%20+&LogLevel=OFF"]) {
+			for (const term of ["名侦探柯南", "Lumen TV"]) {
+				for (const [path, body, topResultsOnly] of [
+					["/uts/v3/search", fixtures.search.find(({ stage }) => stage !== "landing").body, false],
+					["/uts/v3/search", { data: { canvas: { shelves: [{ id: "uts.col.search.TR", items: [{ id: "apple" }], nextToken: "keep" }] } } }, true],
+					["/uts/v3/shelves/uts.col.search.TR", { data: { shelf: { id: "uts.col.search.TR", items: [{ id: "apple" }], nextToken: "keep" } } }, false],
+					["/uts/v3/shelves/uts.col.search.BR", { data: { shelf: { id: "uts.col.search.BR", items: [{ id: "disney" }], nextToken: "keep" } } }, false],
+				]) {
+					const query = new URLSearchParams({ searchTerm: term, topResultsOnly: String(topResultsOnly) });
+					assert.deepEqual(await replay(t, path, body, query.toString(), response, argument), body);
+				}
+			}
+		}
+	}
+	assert.equal(requests.length, 0);
+});
+
+test("missing or blank Lumen credentials preserve prefix-matched channel entries without backend requests", async t => {
+	const requests = backend(t);
+	for (const response of [ResponseRelease, ResponseDev]) {
+		for (const argument of ["LogLevel=OFF", "LumenKey=&LogLevel=OFF", 'LumenKey=""&LogLevel=OFF', "LumenKey=+%20+&LogLevel=OFF"]) {
+			for (const term of ["Lumen", "lum", "lUmEn", " Lumen "]) {
+				for (const [path, topResultsOnly] of [
+					["/uts/v3/search", false],
+					["/uts/v3/search", true],
+					["/uts/v3/shelves/uts.col.search.TR", false],
+					["/uts/v3/shelves/uts.col.search.BR", false],
+				]) {
+					const query = new URLSearchParams({ searchTerm: term, topResultsOnly: String(topResultsOnly), sf: "143470" });
+					const actual = await replay(t, path, {}, query.toString(), response, argument);
+					const shelves = actual.data.canvas?.shelves ?? [actual.data.shelf];
+					assert.deepEqual(
+						shelves.map(({ id }) => id),
+						path.endsWith(".BR") ? ["uts.col.search.BR"] : topResultsOnly || path.endsWith(".TR") ? ["uts.col.search.TR"] : ["uts.col.search.TR", "uts.col.search.BR"],
+					);
+					for (const shelf of shelves) assert.deepEqual(shelf.items.map(({ id }) => id), [brandId]);
+					assert.equal(actual.data.channels[brandId].id, brandId);
+					assert.deepEqual(await replay(t, path, actual, query.toString(), response, argument), actual);
+				}
 			}
 		}
 	}
@@ -480,11 +510,11 @@ for (const [term, matches] of [
 	["Lumen", true],
 	["lUmEn", true],
 	[" Lumen ", true],
-	["lum", false],
+	["lum", true],
 	["Lumen TV", false],
 	["Dune", false],
 ]) {
-	test(`channel entry matches the complete channel name: ${JSON.stringify(term)}`, async t => {
+	test(`channel entry matches a channel name prefix: ${JSON.stringify(term)}`, async t => {
 		const requests = backend(t, { items: [] });
 		for (const [path, topResultsOnly] of [
 			["/uts/v3/search", false],
@@ -640,11 +670,35 @@ for (const [name, payload, status] of [
 	});
 }
 
+test("backend failure preserves the prefix-matched channel entry", async t => {
+	const requests = backend(t, { items: movies }, 503);
+	t.mock.method(Console, "error", () => {});
+	for (const path of ["/uts/v3/search", "/uts/v3/shelves/uts.col.search.TR", "/uts/v3/shelves/uts.col.search.BR"]) {
+		const actual = await replay(t, path, {}, "searchTerm=lum&topResultsOnly=true");
+		const shelf = actual.data.shelf ?? actual.data.canvas.shelves[0];
+		assert.deepEqual(shelf.items.map(({ id }) => id), [brandId]);
+	}
+	assert.equal(requests.length, 2);
+});
+
 test("blank search terms do not call the backend", async t => {
 	const requests = backend(t);
-	for (const query of ["", "searchTerm=+%20+"]) {
-		const actual = await replay(t, "/uts/v3/search", {}, query);
-		assert.deepEqual(actual, {});
+	for (const path of ["/uts/v3/search", "/uts/v3/shelves/uts.col.search.TR", "/uts/v3/shelves/uts.col.search.BR"]) {
+		for (const query of ["", "searchTerm=+%20+"]) {
+			const actual = await replay(t, path, {}, query);
+			assert.deepEqual(actual, {});
+		}
+	}
+	assert.equal(requests.length, 0);
+});
+
+test("static search landing injection stays separate from the keyword search API", async t => {
+	const requests = backend(t);
+	for (const response of [ResponseRelease, ResponseDev]) {
+		for (const path of ["/uts/v3/search/landing", "/uts/v3/canvases/Roots/tahoma_searchlanding"]) {
+			const actual = await replay(t, path, {}, "sf=143470", response, `Brands=Lumen&LumenKey=${lumenKey}&LogLevel=OFF`);
+			assert.equal(actual.data.canvas.shelves[0].items[0].id, brandId);
+		}
 	}
 	assert.equal(requests.length, 0);
 });

@@ -82,9 +82,19 @@ export async function Response($request, $response) {
 							body = injectBrand.InjectSearchLanding(body, brandContext);
 							break;
 						case "/uts/v3/search":
+							if (url.searchParams.get("searchTerm")?.trim()) {
+								body = await injectBrand.InjectSearch(body, { ...brandContext, searchTerm: url.searchParams.get("searchTerm") ?? "", topResultsOnly: url.searchParams.get("topResultsOnly") === "true", lumenKey: Settings.LumenKey });
+							}
+							break;
 						case "/uts/v3/shelves/uts.col.search.TR":
+							if (url.searchParams.get("searchTerm")?.trim()) {
+								body = await injectBrand.InjectTopResults(body, { ...brandContext, searchTerm: url.searchParams.get("searchTerm") ?? "", lumenKey: Settings.LumenKey });
+							}
+							break;
 						case "/uts/v3/shelves/uts.col.search.BR":
-							body = await injectBrand.InjectSearch(body, { ...brandContext, pathname: url.pathname, searchTerm: url.searchParams.get("searchTerm") ?? "", topResultsOnly: url.searchParams.get("topResultsOnly") === "true", lumenKey: Settings.LumenKey });
+							if (url.searchParams.get("searchTerm")?.trim()) {
+								body = injectBrand.InjectBrandResults(body, { ...brandContext, searchTerm: url.searchParams.get("searchTerm") ?? "" });
+							}
 							break;
 						case "/uts/v3/channels":
 							_.set(body, "data.channels", body.data?.channels ?? {});

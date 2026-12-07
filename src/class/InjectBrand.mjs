@@ -49,7 +49,6 @@ import { Lodash as _, Console, fetch } from "@nsnanocat/util";
 
 /**
  * @typedef {Object} BrandSearchOptions
- * @property {string} pathname - 主搜索或官方 TR/BR 路径；其他路径保持原样。
  * @property {string} searchTerm - 原始搜索词；频道名匹配忽略大小写及首尾空白。
  * @property {boolean} topResultsOnly - 主搜索是否仅合并到 TR；TR 导航始终合并到 TR。
  * @property {string} [lumenKey] - 本次设置的 X-Lumen-Key；缺省或空白时跳过 Lumen 搜索。
@@ -742,142 +741,156 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * 查询频道影视后端并原地写入搜索结果；频道名完整匹配时才加入频道入口。
-	 * 主响应使用 data.canvas.shelves，官方 TR/BR 导航使用 data.shelf。
-	 * @param {Object} body - 原响应正文，读写 `body.data.channels` 以及 `body.data.canvas.shelves`（主搜索）或 `body.data.shelf`（TR/BR）。
-	 * @param {BrandContext & BrandSearchOptions} options - 本次请求上下文与搜索参数；只查询选中的第三方后端。
-	 * @returns {Promise<Object>} 解析为原 body 引用；无鉴权或空词不查询，BR 导航不查询影视后端。
+	 * 在主搜索响应中注入前缀匹配的频道导航，并按 key 合并 Lumen 影视结果。
+	 * Inject prefix-matched navigation and authenticated Lumen media results into the main search response.
+	 * @param {Object} body - 原响应正文，读写 `data.canvas.shelves` 和 `data.channels` / Original response using canvas shelves and the channels dictionary.
+	 * @param {BrandContext & BrandSearchOptions} options - 本次请求上下文与搜索参数 / Request context and search options.
+	 * @returns {Promise<Object>} 解析为原 body 引用 / The original body reference.
 	 */
 	async InjectSearch(body, options) {
-		const { pathname, searchTerm, topResultsOnly, lumenKey } = options;
-		const keyword = searchTerm.trim().toLowerCase();
-		// 脚本内部请求不经过 Surge Header Rewrite，鉴权必须随本次查询显式传入。
-		const headers = { "X-Lumen-Key": lumenKey?.trim() };
-		const configs = this.#Config.brands.filter(({ searchURL }) => searchURL && keyword && headers["X-Lumen-Key"]);
-		const channels = configs.map(config => this.#BuildBrand(config, options, body.data?.channels?.[config.id]));
-		// 只有频道名称匹配搜索词时，才向官方 TR/BR 加入频道入口。
-		const brands = channels.filter(({ name }) => name.toLowerCase() === keyword);
-		const categories = this.#BuildSearchCategoryShelves(options, searchTerm);
-		switch (pathname) {
-			case "/uts/v3/search":
-			case "/uts/v3/shelves/uts.col.search.TR": {
-				const results = await this.#SearchChannels(channels, searchTerm, headers);
-				switch (results.reduce((count, { items }) => count + items.length, brands.length)) {
-					case 0:
-						break;
-					default: {
-						switch (pathname) {
-							case "/uts/v3/search": {
-								_.set(body, "data.canvas.shelves", body.data?.canvas?.shelves ?? []);
-								let items = brands;
-								let selectedCategories = categories;
-								switch (Boolean(topResultsOnly)) {
-									case true:
-										items = [...brands, ...results.flatMap(({ items }) => items)];
-										selectedCategories = categories.filter(({ id }) => id === "uts.col.search.TR");
+		const { topResultsOnly } = options;
+		const { term, keyword, config, matches } = this.#ResolveSearch(options);
+		const items = keyword && config ? await this.#SearchLumen(config, term, options.lumenKey) : [];
+		if (matches || items.length) {
+			const channel = this.#BuildBrand(config, options, body.data?.channels?.[config.id]);
+			const brands = matches ? [channel] : [];
+			const categories = this.#BuildSearchCategoryShelves(options, term);
+			_.set(body, "data.canvas.shelves", body.data?.canvas?.shelves ?? []);
+			let navigation = brands;
+			let selectedCategories = categories;
+			switch (Boolean(topResultsOnly)) {
+				case true:
+					navigation = [...brands, ...items];
+					selectedCategories = categories.filter(({ id }) => id === "uts.col.search.TR");
+					break;
+				default:
+					switch (brands.length) {
+						case 0:
+							selectedCategories = [];
+							break;
+					}
+					break;
+			}
+			for (const category of selectedCategories) {
+				const shelf = body.data.canvas.shelves.find(({ id }) => id === category.id) ?? { ...category };
+				switch (body.data.canvas.shelves.indexOf(shelf)) {
+					case -1: {
+						let index = 0;
+						switch (category.id) {
+							case "uts.col.search.TR":
+								break;
+							default:
+								index = body.data.canvas.shelves.findIndex(({ id }) => id === "uts.col.search.PN");
+								switch (index) {
+									case -1:
+										index = body.data.canvas.shelves.length;
 										break;
-									default:
-										switch (brands.length) {
-											case 0:
-												selectedCategories = [];
-												break;
-										}
-										break;
-								}
-								for (const category of selectedCategories) {
-									const shelf = body.data.canvas.shelves.find(({ id }) => id === category.id) ?? { ...category };
-									switch (body.data.canvas.shelves.indexOf(shelf)) {
-										case -1: {
-											let index = 0;
-											switch (category.id) {
-												case "uts.col.search.TR":
-													break;
-												default:
-													index = body.data.canvas.shelves.findIndex(({ id }) => id === "uts.col.search.PN");
-													switch (index) {
-														case -1:
-															index = body.data.canvas.shelves.length;
-															break;
-													}
-													break;
-											}
-											body.data.canvas.shelves.splice(index, 0, shelf);
-											break;
-										}
-									}
-									_.set(shelf, "items", [...items, ...(shelf.items ?? []).filter(({ id }) => !items.some(item => item.id === id))]);
-								}
-								// 完整主响应保留独立的频道内容行，直接修改原 shelves 数组。
-								switch (topResultsOnly) {
-									case false: {
-										const injected = results.filter(({ items }) => items.length).map(({ channel, items }) => this.#BuildSearchResultShelf(channel, items));
-										body.data.canvas.shelves.splice(0, body.data.canvas.shelves.length, ...injected, ...body.data.canvas.shelves.filter(({ id }) => !injected.some(shelf => shelf.id === id)));
-										break;
-									}
 								}
 								break;
-							}
-							case "/uts/v3/shelves/uts.col.search.TR": {
-								_.set(body, "data.shelf", body.data?.shelf ?? { ...categories.find(({ id }) => id === "uts.col.search.TR") });
-								const items = [...brands, ...results.flatMap(({ items }) => items)];
-								_.set(body, "data.shelf.items", [...items, ...(body.data.shelf.items ?? []).filter(({ id }) => !items.some(item => item.id === id))]);
-								break;
-							}
 						}
-						// ID 含点号，字典使用数组路径。
-						for (const channel of channels) _.set(body, ["data", "channels", channel.id], channel);
+						body.data.canvas.shelves.splice(index, 0, shelf);
 						break;
 					}
 				}
-				break;
+				_.set(shelf, "items", [...navigation, ...(shelf.items ?? []).filter(({ id }) => !navigation.some(item => item.id === id))]);
 			}
-			case "/uts/v3/shelves/uts.col.search.BR":
-				switch (brands.length) {
-					case 0:
-						break;
-					default:
-						_.set(body, "data.shelf", body.data?.shelf ?? { ...categories.find(({ id }) => id === "uts.col.search.BR") });
-						_.set(body, "data.shelf.items", [...brands, ...(body.data.shelf.items ?? []).filter(({ id }) => !brands.some(brand => brand.id === id))]);
-						for (const brand of brands) _.set(body, ["data", "channels", brand.id], brand);
-						break;
+			switch (topResultsOnly) {
+				case false: {
+					const injected = items.length ? [this.#BuildSearchResultShelf(channel, items)] : [];
+					body.data.canvas.shelves.splice(0, body.data.canvas.shelves.length, ...injected, ...body.data.canvas.shelves.filter(({ id }) => !injected.some(shelf => shelf.id === id)));
+					break;
 				}
-				break;
+			}
+			_.set(body, ["data", "channels", channel.id], channel);
 		}
 		return body;
 	}
 
 	/**
-	 * 并发查询各频道影视后端；错误记录后保留该频道的空 items。
-	 * @private
-	 * @param {Object[]} channels - 包含 searchURL 的完整 Brand 数组。
-	 * @param {string} term - 传给后端 q 参数的原始搜索词。
-	 * @param {Record<string, string|undefined>} headers - 本次查询显式携带的鉴权头，不写入 Brand 或响应正文。
-	 * @returns {Promise<Array<{channel: Object, items: Object[]}>>} 按输入频道顺序排列的影视结果。
+	 * 将前缀匹配频道及鉴权影视结果合并到 Top Results shelf。
+	 * Merge a prefix-matched channel and authenticated media results into the Top Results shelf.
+	 * @param {Object} body - 原响应正文，读写 `data.shelf` 和 `data.channels` / Original response using a shelf and channels dictionary.
+	 * @param {BrandContext & BrandSearchOptions} options - 本次请求上下文与搜索参数 / Request context and search options.
+	 * @returns {Promise<Object>} 解析为原 body 引用 / The original body reference.
 	 */
-	async #SearchChannels(channels, term, headers) {
-		return Promise.all(
-			channels.map(async channel => {
-				const result = { channel, items: [] };
-				try {
-					const url = new URL(channel.searchURL);
-					url.searchParams.set("q", term);
-					const response = await fetch({ url: url.toString(), headers, timeout: 5 });
-					switch (response.ok) {
-						case false:
-							throw new Error(`${channel.name} search HTTP ${response.status}`);
-					}
-					const { items } = JSON.parse(response.body);
-					switch (Array.isArray(items)) {
-						case false:
-							throw new TypeError(`${channel.name} search items must be an array`);
-					}
-					result.items = items;
-				} catch (error) {
-					Console.error(`${this.Name}.InjectSearch`, error);
-				}
-				return result;
-			}),
-		);
+	async InjectTopResults(body, options) {
+		const { term, keyword, config, matches } = this.#ResolveSearch(options);
+		const items = keyword && config ? await this.#SearchLumen(config, term, options.lumenKey) : [];
+		if (matches || items.length) {
+			const channel = this.#BuildBrand(config, options, body.data?.channels?.[config.id]);
+			const brands = matches ? [channel] : [];
+			const category = this.#BuildSearchCategoryShelves(options, term).find(({ id }) => id === "uts.col.search.TR");
+			_.set(body, "data.shelf", body.data?.shelf ?? { ...category });
+			const navigation = [...brands, ...items];
+			_.set(body, "data.shelf.items", [...navigation, ...(body.data.shelf.items ?? []).filter(({ id }) => !navigation.some(item => item.id === id))]);
+			_.set(body, ["data", "channels", channel.id], channel);
+		}
+		return body;
+	}
+
+	/**
+	 * 将前缀匹配的 Lumen Brand 注入 Brand Results shelf，不查询影视后端。
+	 * Inject a prefix-matched Lumen Brand into the Brand Results shelf without querying the media backend.
+	 * @param {Object} body - 原响应正文，读写 `data.shelf` 和 `data.channels` / Original response using a shelf and channels dictionary.
+	 * @param {BrandContext & {searchTerm: string}} options - 本次请求上下文与搜索词 / Request context and search term.
+	 * @returns {Object} 原 body 引用 / The original body reference.
+	 */
+	InjectBrandResults(body, options) {
+		const { config, matches } = this.#ResolveSearch(options);
+		if (matches) {
+			const channel = this.#BuildBrand(config, options, body.data?.channels?.[config.id]);
+			const category = this.#BuildSearchCategoryShelves(options, options.searchTerm).find(({ id }) => id === "uts.col.search.BR");
+			_.set(body, "data.shelf", body.data?.shelf ?? { ...category });
+			_.set(body, "data.shelf.items", [channel, ...(body.data.shelf.items ?? []).filter(({ id }) => id !== channel.id)]);
+			_.set(body, ["data", "channels", channel.id], channel);
+		}
+		return body;
+	}
+
+	/**
+	 * 解析三个搜索分支共用的原始搜索词、匹配词、Lumen 配置和名称前缀结果。
+	 * Resolve the shared search term, normalized keyword, Lumen configuration and prefix-match result for the three search branches.
+	 * @private
+	 * @param {BrandSearchOptions} options - 搜索参数；不读取 key 或修改响应 / Search options without reading keys or mutating responses.
+	 * @returns {{term: string, keyword: string, config: BrandConfig | undefined, matches: boolean}} 原始搜索词、匹配词、可选 Lumen 配置和命中状态 / Original term, normalized keyword, optional Lumen configuration and match state.
+	 */
+	#ResolveSearch(options) {
+		const term = options.searchTerm;
+		const keyword = term.trim().toLowerCase();
+		const config = this.#Config.brands.find(({ searchURL }) => searchURL);
+		return { term, keyword, config, matches: Boolean(keyword && config?.name.toLowerCase().startsWith(keyword)) };
+	}
+
+	/**
+	 * 查询 Lumen 影视搜索接口，不构建 Brand 或修改 Apple 搜索响应。
+	 * Query the Lumen media search API without building Brands or mutating Apple search responses.
+	 * @private
+	 * @param {BrandConfig} config - 已选择的 Lumen 频道配置 / Selected Lumen channel configuration.
+	 * @param {string} term - 原始搜索词 / Original search term.
+	 * @param {string} [key] - 原始 Lumen API 密钥；由本方法 trim 并在为空时跳过请求 / Raw Lumen API key, trimmed internally and skipped when empty.
+	 * @returns {Promise<Object[]>} 影视结果数组；无 key、请求或解析失败时返回空数组 / Media results, or an empty array when the key is absent or request processing fails.
+	 */
+	async #SearchLumen(config, term, key) {
+		const apiKey = key?.trim();
+		if (!apiKey) return [];
+		try {
+			const url = new URL(config.searchURL);
+			url.searchParams.set("q", term);
+			const response = await fetch({ url: url.toString(), headers: { "X-Lumen-Key": apiKey }, timeout: 5 });
+			switch (response.ok) {
+				case false:
+					throw new Error(`Lumen search HTTP ${response.status}`);
+			}
+			const { items } = JSON.parse(response.body);
+			switch (Array.isArray(items)) {
+				case false:
+					throw new TypeError("Lumen search items must be an array");
+			}
+			return items;
+		} catch (error) {
+			Console.error(`${this.Name}.InjectSearch`, error);
+			return [];
+		}
 	}
 
 	/**
