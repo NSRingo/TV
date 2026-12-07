@@ -2,7 +2,7 @@
   * 新增可配置的品牌入口，默认补入 F1、MLS、MLB 和 Lumen，覆盖适用的侧边栏、首页频道行与搜索落地页。
     * dev 版可另行启用 Netflix，支持独立地区设置及对应的导航、卡片和图片素材；main 不提供 Netflix 参数。
   * Watch Now 新增官方体育导航行，按品牌选择补入 F1、MLS 和 Friday Night Baseball，保留原站已有卡片、顺序和分页。
-  * Lumen 支持通过 `LumenKey` 合并频道入口及影视搜索结果，并提供频道、Room 和独立内容行的原生结构适配。
+  * Lumen 支持按频道名前缀匹配搜索入口，并可通过 `LumenKey` 合并影视搜索结果，提供频道、Room 和独立内容行的原生结构适配。
   * 新增 `Locale` 语言设置，默认 `AUTO` 跟随 App 请求语言；手动选择时仅覆盖 UTS 接口的 `locale` 参数。
   * 新增 tvkit 云端代理支持，可用于 Pages、Workers 和 Vercel，转发 UTS / UMC 请求并按请求隔离运行参数。
   * 新增 Egern 支持，并提供 Surge、Loon、Shadowrocket、Stash、Egern 的云端 Rewrite 模块。
