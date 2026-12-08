@@ -245,7 +245,7 @@ for (const [variant, processResponse] of [
 				const actual = JSON.parse(response.body);
 				assert.deepEqual(
 					actual.data.canvas.shelves.map(({ id }) => id),
-					["before", epic.id, anchorId, "uts.col.MyTv"],
+					["before", epic.id, anchorId],
 				);
 				assert.deepEqual(actual.data.canvas.shelves[0], body.data.canvas.shelves[0]);
 				assert.deepEqual(actual.data.canvas.shelves[2], body.data.canvas.shelves[1]);

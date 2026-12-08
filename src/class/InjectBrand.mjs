@@ -697,8 +697,8 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * 按配置补入频道卡片；缺少频道和 App section 时自动创建，保留其他行。
-	 * Supplement selected channel cards, creating the Channels and Apps section when absent while preserving other shelves.
+	 * 按配置补入频道卡片；缺少频道和 App section 时仅在 Watchlist 锚点确定后创建，锚点缺失则保持原样。
+	 * Supplement selected channel cards, creating the Channels and Apps section only when the Watchlist anchor exists and leaving other responses unchanged.
 	 * @param {Object} body - 原响应正文，同时读写 `body.data.canvas.shelves` 和 `body.data.channels`。
 	 * @param {BrandContext} options - 本次请求上下文；使用已启用的品牌配置补入卡片 / Request context; supplement cards from the enabled brand configurations.
 	 * @returns {Object} 原 body 引用。
@@ -714,20 +714,45 @@ export default class InjectBrand {
 			}
 		}
 		const existing = this.#FindSection(shelves, ({ id }) => id === "uts.shlfsect.moretv");
+		const { index: watchlistIndex } = this.#FindShelves(
+			shelves,
+			shelf => shelf === existing?.shelf,
+			({ id }) => id === "uts.col.Watchlist",
+		);
 		let channelsAndApps = existing?.section;
 		const channels = configs.filter(({ brandType }) => brandType);
 		if (channels.length) {
-			if (!channelsAndApps) {
-				_.set(body, "data.canvas.shelves", shelves);
-				channelsAndApps = this.#BuildShelf({ id: "uts.shlfsect.moretv", title: this.#Config.ChannelsAndApps.title, items: [] }, options, undefined, ["title"]);
-				const { state: door } = this.#FindShelves(shelves, ({ displayType }) => displayType === "doorLockupWithSections");
-				if (door) {
-					door.sections ??= [];
-					door.sections.push(channelsAndApps);
-				} else shelves.push({ id: "uts.col.MyTv", displayType: "doorLockupWithSections", header: { supportsSeeAllView: false }, sections: [channelsAndApps] });
+			switch (channelsAndApps) {
+				case undefined:
+					switch (watchlistIndex) {
+						case -1:
+							break;
+						default: {
+							_.set(body, "data.canvas.shelves", shelves);
+							channelsAndApps = this.#BuildShelf({ id: "uts.shlfsect.moretv", title: this.#Config.ChannelsAndApps.title, items: [] }, options, undefined, ["title"]);
+							const door = shelves[watchlistIndex - 1];
+							switch (door?.displayType) {
+								case "doorLockupWithSections":
+									door.sections ??= [];
+									door.sections.push(channelsAndApps);
+									break;
+								default:
+									shelves.splice(watchlistIndex, 0, { id: "uts.col.MyTv", displayType: "doorLockupWithSections", header: { supportsSeeAllView: false }, sections: [channelsAndApps] });
+									break;
+							}
+							break;
+						}
+					}
+					break;
 			}
-			body.data.channels ??= {};
-			this.#InjectCards(body.data.channels, channelsAndApps, channels, options, "tahoma_watchnow");
+			switch (channelsAndApps) {
+				case undefined:
+					break;
+				default:
+					body.data.channels ??= {};
+					this.#InjectCards(body.data.channels, channelsAndApps, channels, options, "tahoma_watchnow");
+					break;
+			}
 		}
 		return body;
 	}

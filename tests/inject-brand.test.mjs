@@ -369,14 +369,24 @@ for (const [variant, response, brands] of [
 	["dev", ResponseDev, ["Lumen", "Netflix"]],
 ]) {
 	for (const brand of brands) {
-		test(`${variant}: ${brand} creates the home Channels and Apps section when its structure is missing`, async t => {
+		test(`${variant}: ${brand} creates a missing Channels and Apps section only before Watchlist`, async t => {
 			const id = brand === "Netflix" ? "tvs.sbd.9000" : brandId;
-			for (const body of [{}, { data: { canvas: { shelves: [{ displayType: "doorLockupWithSections", sections: [{ id: "other", items: [{ id: "keep" }] }] }] } } }]) {
+			for (const withDoor of [false, true]) {
+				const other = { id: "other", items: [{ id: "keep" }] };
+				const body = {
+					data: {
+						canvas: {
+							shelves: [...(withDoor ? [{ displayType: "doorLockupWithSections", sections: [other] }] : []), { id: "uts.col.Watchlist", items: [] }],
+						},
+					},
+				};
 				const argument = `Brands=${brand}&LogLevel=OFF`;
 				const actual = await replay(t, "/uts/v3/canvases/Roots/watchNow", body, "sf=143441&pfm=ipad", response, argument);
-				const shelf = actual.data.canvas.shelves.find(({ sections }) => sections?.some(({ id }) => id === "uts.shlfsect.moretv"));
+				const watchlistIndex = actual.data.canvas.shelves.findIndex(({ id }) => id === "uts.col.Watchlist");
+				const shelf = actual.data.canvas.shelves[watchlistIndex - 1];
 				assert.equal(shelf.displayType, "doorLockupWithSections");
-				if (!body.data) assert.deepEqual(shelf.header, { supportsSeeAllView: false });
+				assert.deepEqual(shelf.header, withDoor ? undefined : { supportsSeeAllView: false });
+				assert.equal(actual.data.canvas.shelves.length, 2);
 				const section = shelf.sections.find(({ id }) => id === "uts.shlfsect.moretv");
 				assert.equal(section.title, "Channels & Apps");
 				assert.deepEqual(
@@ -384,11 +394,35 @@ for (const [variant, response, brands] of [
 					[id],
 				);
 				assert.equal(actual.data.channels[id].id, id);
+				switch (withDoor) {
+					case true:
+						assert.deepEqual(shelf.sections[0], other);
+						break;
+				}
 				assert.deepEqual(await replay(t, "/uts/v3/canvases/Roots/watchNow", actual, "sf=143441&pfm=ipad", response, argument), actual);
+			}
+		});
+
+		test(`${variant}: ${brand} leaves pages without a Watchlist anchor unchanged`, async t => {
+			for (const body of [{}, { data: {} }, { data: { canvas: { shelves: [] } } }, { data: { canvas: { shelves: [{ displayType: "doorLockupWithSections", sections: [{ id: "other", items: [{ id: "keep" }] }] }] } } }]) {
+				assert.deepEqual(await replay(t, "/uts/v3/canvases/Roots/watchNow", body, "sf=143441&pfm=ipad", response, `Brands=${brand}&LogLevel=OFF`), body);
 			}
 		});
 	}
 }
+
+test("multi-page channel injection creates only one section at the Watchlist anchor", async t => {
+	const unrelated = { data: { canvas: { shelves: [{ id: "uts.col.ForYou.example", items: [] }] } } };
+	const first = await replay(t, "/uts/v3/canvases/Roots/tahoma_watchnow", unrelated, "", ResponseDev, "Brands=Lumen&LogLevel=OFF");
+	assert.deepEqual(first, unrelated);
+	const anchored = await replay(t, "/uts/v3/canvases/Roots/tahoma_watchnow", { data: { canvas: { shelves: [{ id: "uts.col.Watchlist", items: [] }] } } }, "", ResponseDev, "Brands=Lumen&LogLevel=OFF");
+	const combined = [...first.data.canvas.shelves, ...anchored.data.canvas.shelves];
+	assert.equal(combined.filter(shelf => shelf.sections?.some(({ id }) => id === "uts.shlfsect.moretv")).length, 1);
+	assert.equal(
+		combined.findIndex(({ id }) => id === "uts.col.Watchlist"),
+		2,
+	);
+});
 
 test("home injection retains the existing playable URL workaround", async t => {
 	const actual = await replay(t, "/uts/v3/canvases/Roots/tahoma_watchnow", { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [] }, { items: [{ playable: { assets: { hlsUrl: "https://play.itunes.apple.com/test.m3u8" } } }] }] } } });
