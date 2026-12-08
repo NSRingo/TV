@@ -11,26 +11,26 @@ for (const [variant, processRequest] of [
 ]) {
 	test(`${variant}: Brand presets map pathname and ctx_brand to final locale, region and storefront`, async t => {
 		t.mock.method(Storage, "getItem", () => ({}));
-		const argument = "Locale.Default=AUTO&Locale.AppleTV=zh-Hant-TW&Locale.F1=zh-Hans-US&Locale.MLS=zh-Hant-HK&Locale.Netflix=en-US&LogLevel=OFF";
-		for (const [path, locale, sf] of [
-			["/uts/v3/canvases/Channels/tvs.sbd.241000?nextToken=10", "zh-Hans", "143441"],
-			["/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.241000", "zh-Hans", "143441"],
-			["/uts/v3/sporting-events/umc.cse.4mt6exf3jeu6p4didti10cu9j?ctx_brand=tvs.sbd.241000", "zh-Hans", "143441"],
-			["/uts/v3/episodes/umc.cmc.6393ujf6topxfv3i5gypovjdi?ctx_brand=tvs.sbd.241000&showId=umc.cmc.2hnyx1493q7mo7xota61hky8w", "zh-Hans", "143441"],
-			["/uts/v3/canvases/Channels/tvs.sbd.7000", "zh-Hant", "143463"],
-			["/uts/v3/sporting-events/umc.cse.3hlmuuy9ki1z3jy8j40cj6hx?ctx_brand=tvs.sbd.7000", "zh-Hant", "143463"],
-			["/uts/v3/shows/umc.cmc.2xeasogpeiwbaegczytrdg1uh?ctx_brand=tvs.sbd.4000", "zh-Hant", "143470"],
-			["/uts/v3/shows/umc.cmc.2xeasogpeiwbaegczytrdg1uh/episodes?ctx_brand=tvs.sbd.4000&includeSeasonSummary=true", "zh-Hant", "143470"],
-			["/uts/v3/movies/umc.cmc.6svjiemf03726764bsl038sfp?ctx_brand=tvs.sbd.4000,tvs.sbd.4200", "zh-Hant", "143470"],
-			["/uts/v3/canvases/Channels/tvs.sbd.9000", "en-US", "143441"],
-			["/uts/v3/shows/umc.cmc.3qvhpqcspdkzmwmwyptyj9v0m?ctx_brand=tvs.sbd.9000", "en-US", "143441"],
+		const argument = "Locale.Default=AUTO&Locale.AppleTV=zh-Hant-TW&Locale.F1=zh-Hans-US&Locale.MLS=yue-Hant-HK&Locale.Netflix=en-US&LogLevel=OFF";
+		for (const [path, locale, sf, headerLocale] of [
+			["/uts/v3/canvases/Channels/tvs.sbd.241000?nextToken=10", "zh-Hans", "143441", "zh-Hans_US"],
+			["/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.241000", "zh-Hans", "143441", "zh-Hans_US"],
+			["/uts/v3/sporting-events/umc.cse.4mt6exf3jeu6p4didti10cu9j?ctx_brand=tvs.sbd.241000", "zh-Hans", "143441", "zh-Hans_US"],
+			["/uts/v3/episodes/umc.cmc.6393ujf6topxfv3i5gypovjdi?ctx_brand=tvs.sbd.241000&showId=umc.cmc.2hnyx1493q7mo7xota61hky8w", "zh-Hans", "143441", "zh-Hans_US"],
+			["/uts/v3/canvases/Channels/tvs.sbd.7000", "yue-Hant", "143463", "yue-Hant_HK"],
+			["/uts/v3/sporting-events/umc.cse.3hlmuuy9ki1z3jy8j40cj6hx?ctx_brand=tvs.sbd.7000", "yue-Hant", "143463", "yue-Hant_HK"],
+			["/uts/v3/shows/umc.cmc.2xeasogpeiwbaegczytrdg1uh?ctx_brand=tvs.sbd.4000", "zh-Hant", "143470", "zh-Hant_TW"],
+			["/uts/v3/shows/umc.cmc.2xeasogpeiwbaegczytrdg1uh/episodes?ctx_brand=tvs.sbd.4000&includeSeasonSummary=true", "zh-Hant", "143470", "zh-Hant_TW"],
+			["/uts/v3/movies/umc.cmc.6svjiemf03726764bsl038sfp?ctx_brand=tvs.sbd.4000,tvs.sbd.4200", "zh-Hant", "143470", "zh-Hant_TW"],
+			["/uts/v3/canvases/Channels/tvs.sbd.9000", "en-US", "143441", "en_US"],
+			["/uts/v3/shows/umc.cmc.3qvhpqcspdkzmwmwyptyj9v0m?ctx_brand=tvs.sbd.9000", "en-US", "143441", "en_US"],
 		]) {
 			const url = new URL(path, "https://uts-api.itunes.apple.com");
 			url.searchParams.set("sf", "143470");
 			url.searchParams.set("sfh", "143470-18,33");
 			url.searchParams.set("region", "TW");
 			url.searchParams.set("country", "TW");
-			const { $request } = await processRequest({ url: url.toString(), headers: { "X-Apple-Store-Front": "143470-18,33" }, $argument: argument });
+			const { $request } = await processRequest({ url: url.toString(), headers: { "X-Apple-Store-Front": "143470-18,33", "X-Apple-I-Locale": "zh-Hans_TW", "Accept-Language": "zh-Hans-TW" }, $argument: argument });
 			const actual = new URL($request.url);
 			assert.equal(actual.searchParams.get("locale"), locale, path);
 			assert.equal(actual.searchParams.get("sf"), sf, path);
@@ -38,20 +38,23 @@ for (const [variant, processRequest] of [
 			assert.equal(actual.searchParams.get("region"), sf === "143441" ? "US" : sf === "143463" ? "HK" : "TW", path);
 			assert.equal(actual.searchParams.get("country"), sf === "143441" ? "US" : sf === "143463" ? "HK" : "TW", path);
 			assert.equal($request.headers["X-Apple-Store-Front"], `${sf}-18,33`, path);
+			assert.equal($request.headers["X-Apple-I-Locale"], headerLocale, path);
+			assert.equal($request.headers["Accept-Language"], "zh-Hans-TW", path);
 		}
 	});
 
 	test(`${variant}: INHERIT follows Default while brand AUTO preserves both original inputs`, async t => {
 		t.mock.method(Storage, "getItem", () => ({}));
-		for (const [brandSetting, locale, sf] of [
-			["INHERIT", "zh-Hans", "143441"],
-			["AUTO", "ja-JP", "143470"],
+		for (const [brandSetting, locale, sf, headerLocale] of [
+			["INHERIT", "zh-Hans", "143441", "zh-Hans_US"],
+			["AUTO", "ja-JP", "143470", "ja_JP"],
 		]) {
-			const { $request } = await processRequest({ url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Channels/tvs.sbd.241000?locale=ja-JP&sf=143470", headers: { "X-Apple-Store-Front": "143470-18,33" }, $argument: `Locale.Default=zh-Hans-US&Locale.F1=${brandSetting}&LogLevel=OFF` });
+			const { $request } = await processRequest({ url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Channels/tvs.sbd.241000?locale=ja-JP&sf=143470", headers: { "X-Apple-Store-Front": "143470-18,33", "x-apple-i-locale": "ja_JP" }, $argument: `Locale.Default=zh-Hans-US&Locale.F1=${brandSetting}&LogLevel=OFF` });
 			const actual = new URL($request.url);
 			assert.equal(actual.searchParams.get("locale"), locale);
 			assert.equal(actual.searchParams.get("sf"), sf);
 			assert.equal($request.headers["X-Apple-Store-Front"], `${sf}-18,33`);
+			assert.equal($request.headers["x-apple-i-locale"], headerLocale);
 		}
 	});
 
@@ -69,10 +72,11 @@ for (const [variant, processRequest] of [
 		]) {
 			const url = new URL(path, "https://uts-api.itunes.apple.com");
 			url.searchParams.set("sf", "143470");
-			const { $request } = await processRequest({ url: url.toString(), headers: {}, $argument: "Locale.Default=zh-Hans-US&Locale.F1=zh-Hant-HK&LogLevel=OFF" });
+			const { $request } = await processRequest({ url: url.toString(), headers: { "X-Apple-I-Locale": "zh-Hans_TW" }, $argument: "Locale.Default=zh-Hans-US&Locale.F1=yue-Hant-HK&LogLevel=OFF" });
 			const actual = new URL($request.url);
 			assert.equal(actual.searchParams.get("locale"), "zh-Hans", path);
 			assert.equal(actual.searchParams.get("sf"), "143441", path);
+			assert.equal($request.headers["X-Apple-I-Locale"], "zh-Hans_US", path);
 		}
 	});
 

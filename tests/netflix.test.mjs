@@ -236,7 +236,7 @@ for (const [variant, processResponse, processRequest] of [
 			assert.deepEqual(await replay(t, processResponse, path, body, "atv", "Netflix"), body);
 	});
 
-	test(`${variant}: Netflix-specific reads use the en-US preset while preserving platform and language headers`, async t => {
+	test(`${variant}: Netflix-specific reads use the en-US preset and synchronize the Apple language header`, async t => {
 		t.mock.method(Storage, "getItem", () => ({}));
 		for (const path of paths)
 			for (const pfm of ["atv", "appletv", "iphone", "ipad"])
@@ -254,7 +254,7 @@ for (const [variant, processResponse, processRequest] of [
 						for (const key of ["region", "country"]) assert.equal(actual.searchParams.get(key), original.searchParams.has(key) ? "US" : null);
 						assert.equal(actual.searchParams.get("pfm"), pfm);
 						assert.equal(actual.searchParams.get("locale"), "en-US");
-						assert.deepEqual($request.headers, { [header]: "143441-1,29", "Accept-Language": "zh-Hant-TW", "X-Apple-I-Locale": "zh_Hant_TW" });
+						assert.deepEqual($request.headers, { [header]: "143441-1,29", "Accept-Language": "zh-Hant-TW", "X-Apple-I-Locale": "en_US" });
 					}
 				}
 		const { $request } = await processRequest({ url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Channels/tvs.sbd.9000?pfm=atv&sf=143470&locale=en-US", headers: {}, $argument: "Brands=Netflix&Locale.Netflix=zh-Hant-TW&LogLevel=OFF" });
@@ -270,10 +270,10 @@ for (const [variant, processResponse, processRequest] of [
 	test(`${variant}: Netflix presets support explicit regions and AUTO independently of brand injection`, async t => {
 		t.mock.method(Storage, "getItem", () => ({}));
 		for (const path of paths)
-			for (const [preset, sf, country, locale] of [
-				["ja-JP", "143462", "JP", "ja-JP"],
-				["en-GB", "143444", "GB", "en-GB"],
-				["AUTO", "143470", "TW", "zh-Hant"],
+			for (const [preset, sf, country, locale, headerLocale] of [
+				["ja-JP", "143462", "JP", "ja-JP", "ja_JP"],
+				["en-GB", "143444", "GB", "en-GB", "en_GB"],
+				["AUTO", "143470", "TW", "zh-Hant", "zh-Hant_TW"],
 			])
 				for (const [pfm, brands, method] of [
 					["atv", "Netflix", "GET"],
@@ -283,7 +283,7 @@ for (const [variant, processResponse, processRequest] of [
 					const url = new URL(path, "https://uts-api.itunes.apple.com");
 					if (pfm !== undefined) url.searchParams.set("pfm", pfm);
 					for (const [key, value] of new URLSearchParams("sf=143470&sfh=143470-18,33&region=TW&country=TW&locale=zh-Hant")) url.searchParams.set(key, value);
-					const { $request } = await processRequest({ method, url: url.toString(), headers: { "X-Apple-Store-Front": "143470-1,29" }, $argument: `Brands=${brands}&Locale.Netflix=${preset}&LogLevel=OFF` });
+					const { $request } = await processRequest({ method, url: url.toString(), headers: { "X-Apple-Store-Front": "143470-1,29", "X-Apple-I-Locale": "zh-Hant_TW" }, $argument: `Brands=${brands}&Locale.Netflix=${preset}&LogLevel=OFF` });
 					const actual = new URL($request.url);
 					assert.equal(actual.searchParams.get("sf"), sf);
 					assert.equal(actual.searchParams.get("sfh"), `${sf}-18,33`);
@@ -291,6 +291,7 @@ for (const [variant, processResponse, processRequest] of [
 					assert.equal(actual.searchParams.get("pfm"), pfm ?? null);
 					assert.equal(actual.searchParams.get("locale"), locale);
 					assert.equal($request.headers["X-Apple-Store-Front"], `${sf}-1,29`);
+					assert.equal($request.headers["X-Apple-I-Locale"], headerLocale);
 				}
 	});
 
@@ -300,15 +301,16 @@ for (const [variant, processResponse, processRequest] of [
 			const url = new URL(path, "https://uts-api.itunes.apple.com");
 			url.searchParams.set("pfm", "atv");
 			url.searchParams.set("sf", "143470");
-			const { $request } = await processRequest({ method: "GET", url: url.toString(), headers: { "X-Apple-Store-Front": "143470-1,29" }, $argument: "Brands=Netflix&Locale.Default=ja-JP&Locale.Netflix=en-US&LogLevel=OFF" });
+			const { $request } = await processRequest({ method: "GET", url: url.toString(), headers: { "X-Apple-Store-Front": "143470-1,29", "X-Apple-I-Locale": "zh-Hant_TW" }, $argument: "Brands=Netflix&Locale.Default=ja-JP&Locale.Netflix=en-US&LogLevel=OFF" });
 			assert.equal(new URL($request.url).searchParams.get("sf"), "143462", path);
 			assert.equal($request.headers["X-Apple-Store-Front"], "143462-1,29", path);
+			assert.equal($request.headers["X-Apple-I-Locale"], "ja_JP", path);
 		}
 	});
 }
 
 test("Netflix target shares the dictionary Brand while sidebar images and account preferences retain their boundaries", () => {
-	const options = { pfm: "atv", region: "tw", settings: { Brands: [id] } };
+	const options = { pfm: "atv", settings: { Brands: [id] } };
 	const injector = new InjectBrand(options);
 	const body = {};
 	injector.InjectUTSConfigurationChannelsAndApps(body, options);

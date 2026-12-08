@@ -29,7 +29,6 @@ export interface Settings {
          * - `'zh-Hans-SG'` - 简体中文（新加坡）
          * - `'zh-Hans-US'` - 简体中文（美国）
          * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
-         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
          * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
          * - `'en-US'` - 英语（美国）
          * - `'en-GB'` - 英语（英国）
@@ -41,7 +40,7 @@ export interface Settings {
          *
          * @defaultValue "AUTO"
          */
-        Default?: 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+        Default?: 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
     /**
          * [地区] Apple TV 语言与地区
          *
@@ -56,7 +55,6 @@ export interface Settings {
          * - `'zh-Hans-SG'` - 简体中文（新加坡）
          * - `'zh-Hans-US'` - 简体中文（美国）
          * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
-         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
          * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
          * - `'en-US'` - 英语（美国）
          * - `'en-GB'` - 英语（英国）
@@ -68,7 +66,7 @@ export interface Settings {
          *
          * @defaultValue "zh-Hans-SG"
          */
-        AppleTV?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+        AppleTV?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
     /**
          * [地区] F1 语言与地区
          *
@@ -83,7 +81,6 @@ export interface Settings {
          * - `'zh-Hans-SG'` - 简体中文（新加坡）
          * - `'zh-Hans-US'` - 简体中文（美国）
          * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
-         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
          * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
          * - `'en-US'` - 英语（美国）
          * - `'en-GB'` - 英语（英国）
@@ -93,9 +90,9 @@ export interface Settings {
          * - `'ja-JP'` - 日语（日本）
          * - `'ko-KR'` - 韩语（韩国）
          *
-         * @defaultValue "zh-Hans-SG"
+         * @defaultValue "en-US"
          */
-        F1?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+        F1?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
     /**
          * [地区] MLS 语言与地区
          *
@@ -110,7 +107,6 @@ export interface Settings {
          * - `'zh-Hans-SG'` - 简体中文（新加坡）
          * - `'zh-Hans-US'` - 简体中文（美国）
          * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
-         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
          * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
          * - `'en-US'` - 英语（美国）
          * - `'en-GB'` - 英语（英国）
@@ -120,9 +116,9 @@ export interface Settings {
          * - `'ja-JP'` - 日语（日本）
          * - `'ko-KR'` - 韩语（韩国）
          *
-         * @defaultValue "zh-Hans-SG"
+         * @defaultValue "INHERIT"
          */
-        MLS?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+        MLS?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
     /**
          * [地区] MLB 语言与地区
          *
@@ -137,7 +133,6 @@ export interface Settings {
          * - `'zh-Hans-SG'` - 简体中文（新加坡）
          * - `'zh-Hans-US'` - 简体中文（美国）
          * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
-         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
          * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
          * - `'en-US'` - 英语（美国）
          * - `'en-GB'` - 英语（英国）
@@ -149,7 +144,7 @@ export interface Settings {
          *
          * @defaultValue "en-US"
          */
-        MLB?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+        MLB?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
     /**
          * [地区] Netflix 语言与地区
          *
@@ -164,7 +159,6 @@ export interface Settings {
          * - `'zh-Hans-SG'` - 简体中文（新加坡）
          * - `'zh-Hans-US'` - 简体中文（美国）
          * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
-         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
          * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
          * - `'en-US'` - 英语（美国）
          * - `'en-GB'` - 英语（英国）
@@ -176,7 +170,7 @@ export interface Settings {
          *
          * @defaultValue "en-US"
          */
-        Netflix?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+        Netflix?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
 };
     /**
      * 启用的品牌
@@ -192,7 +186,7 @@ export interface Settings {
      * - `'Lumen'` - Lumen
      * - `'Netflix'` - Netflix
      *
-     * @defaultValue ["F1","MLS","MLB","Lumen"]
+     * @defaultValue ["F1","MLS","Lumen"]
      */
     Brands?: ('F1' | 'MLS' | 'MLB' | 'Lumen' | 'Netflix')[];
     /**

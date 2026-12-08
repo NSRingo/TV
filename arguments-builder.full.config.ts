@@ -1,4 +1,5 @@
 import { type ArgumentItem, defineConfig } from "@nsnanocat/arguments-builder";
+import RedirectBrand from "./src/class/RedirectBrand.mjs";
 import database from "./src/function/database.mjs";
 
 export const output = {
@@ -80,7 +81,7 @@ export const storage: ArgumentItem = {
 	description: "默认使用 PersistentStore，配置优先级为 database -> $argument -> PersistentStore (BoxJS)；选择 Argument 时为 database -> PersistentStore (BoxJS) -> $argument。",
 };
 
-const localeOptions = [{ key: "AUTO", label: "自动（保留 App 语言与地区）" }, ...Object.entries(database.TV.Configs.Locale).map(([key, value]) => ({ key, label: value.label }))];
+const localeOptions = [{ key: "AUTO", label: "自动（保留 App 语言与地区）" }, ...RedirectBrand.LocaleOptions()];
 
 const brandLocaleOptions = [{ key: "INHERIT", label: "跟随默认语言与地区" }, ...localeOptions];
 
@@ -111,7 +112,6 @@ const brands: ArgumentItem = {
 	options: [
 		{ key: "F1", label: "F1（一级方程式赛车）" },
 		{ key: "MLS", label: "MLS（Major League Soccer）" },
-		{ key: "MLB", label: "MLB（Friday Night Baseball）" },
 		{ key: "Lumen", label: "Lumen" },
 	],
 	description: "选择要注入的品牌，多个值以逗号分隔；自动选择注入位置，保留原站已有导航与卡片。",
@@ -126,6 +126,6 @@ export const lumenKey: ArgumentItem = {
 };
 
 export const args: ArgumentItem[] = [...publicArgs, locales[0], lumenKey, storage, logLevel];
-export const argsFull: ArgumentItem[] = [...publicArgs, ...locales.filter(({ key }) => key !== "Locale.Netflix"), brands, lumenKey, storage, logLevel];
+export const argsFull: ArgumentItem[] = [...publicArgs, ...locales.filter(({ key }) => !["Locale.MLB", "Locale.Netflix"].includes(key)), brands, lumenKey, storage, logLevel];
 
 export default defineConfig({ output, args: argsFull });

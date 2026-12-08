@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Console, Storage } from "@nsnanocat/util";
 import InjectBrand from "../src/class/InjectBrand.mjs";
-import { ResponseDev } from "./host.mjs";
-import { Response as ResponseRelease } from "./host.mjs";
+import { ResponseDev, Response as ResponseRelease } from "./host.mjs";
 
 const fixtures = JSON.parse(readFileSync(new URL("fixtures/channel-settings.json", import.meta.url)));
 const brandId = "tvs.sbd.lumen";
@@ -17,13 +16,13 @@ for (const platform of ["iphone", "ipad", "atv", "desktop"]) {
 		const channels = body.data.channels;
 		channels[brandId] = { id: brandId, isSubscribed: false, isInstalled: false, isConsented: false };
 		const injector = new InjectBrand({ settings });
-		assert.equal(injector.InjectChannels(channels, { pfm: platform, region: "tw", settings }), channels);
+		assert.equal(injector.InjectChannels(channels, { pfm: platform, settings }), channels);
 		assert.equal(body.data.channels, channels);
 		assert.equal(channels.tvs, undefined);
 		for (const [id, brand] of Object.entries(fixtures.channels.data.channels)) assert.deepEqual(channels[id], brand);
 		const brand = channels[brandId];
 		assert.equal(brand.type, "Brand");
-		assert.equal(brand.url, `https://tv.apple.com/tw/channel/lumen/${brandId}`);
+		assert.equal(brand.url, `https://tv.apple.com/us/channel/lumen/${brandId}`);
 		assert.equal(brand.isApSubscription, true);
 		assert.equal(brand.isFirstParty, true);
 		assert.equal(brand.isSubscribed, false);
@@ -31,7 +30,7 @@ for (const platform of ["iphone", "ipad", "atv", "desktop"]) {
 		assert.equal(brand.isConsented, false);
 		assert.deepEqual(brand.appBundleIds, [["iphone", "ipad"].includes(platform) ? "com.apple.tv" : "com.apple.TVWatchList"]);
 		const once = structuredClone(body);
-		injector.InjectChannels(channels, { pfm: platform, region: "tw", settings });
+		injector.InjectChannels(channels, { pfm: platform, settings });
 		assert.deepEqual(body, once);
 	});
 }

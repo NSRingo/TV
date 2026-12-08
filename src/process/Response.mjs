@@ -1,3 +1,4 @@
+import { URL } from "@nsnanocat/url";
 import { Lodash as _, Console } from "@nsnanocat/util";
 import InjectBrand from "../class/InjectBrand.mjs";
 import database from "../function/database.mjs";
@@ -13,7 +14,7 @@ export async function Response($request, $response) {
 	// 解析格式
 	const FORMAT = ($response.headers?.["Content-Type"] ?? $response.headers?.["content-type"])?.split(";")?.[0];
 	Console.info(`FORMAT: ${FORMAT}`);
-	const { Settings, Caches, Configs } = setENV("iRingo", "TV", database);
+	const { Settings } = setENV("iRingo", "TV", database);
 	Console.logLevel = Settings.LogLevel;
 	// 创建空数据
 	let body = {};
@@ -50,14 +51,10 @@ export async function Response($request, $response) {
 					Console.info(`Platform = ${Platform}`);
 					const StoreFront = url.searchParams.get("sf") ?? url.searchParams.get("sfh")?.split("-")[0];
 					Console.info(`StoreFront = ${StoreFront}`);
-					const Region =
-						Object.entries(Configs.Storefront)
-							.find(([, sf]) => sf === StoreFront)?.[0]
-							.toLowerCase() ?? "us";
 					const headers = Object.fromEntries(Object.entries($request.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
 					const Locale = url.searchParams.get("locale") || headers["x-apple-i-locale"] || headers["accept-language"]?.split(",")[0].split(";")[0] || "en";
 					/** @type {import('../class/InjectBrand.mjs').BrandContext} */
-					const brandContext = { pfm: Platform, region: Region, locale: Locale, settings: Settings, configs: Configs };
+					const brandContext = { pfm: Platform, locale: Locale, settings: Settings };
 					const injectBrand = new InjectBrand(brandContext);
 					// 路径判断
 					switch (url.pathname) {
@@ -99,7 +96,7 @@ export async function Response($request, $response) {
 							body = injectBrand.InjectWatchNowLockup(body, brandContext);
 							if (body.data?.canvas?.shelves) {
 								const channels = body.data.channels ?? {};
-								injectBrand.InjectBrick(body.data.canvas.shelves, channels, brandContext);
+								injectBrand.InjectSports(body.data.canvas.shelves, channels, brandContext);
 								if (!body.data.channels && Object.keys(channels).length) body.data.channels = channels;
 							}
 						case "/uts/v3/canvases/Channels/tvs.sbd.4000": // Apple TV+

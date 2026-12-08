@@ -17,7 +17,7 @@ test("release stays compact while main and dev expose their respective database 
 	assert.deepEqual(full.args, argsFull);
 	for (const argumentsList of [full.args, dev.args]) assert.deepEqual(argumentsList.find(arg => arg.key === "Brands").defaultValue, database.TV.Settings.Brands);
 	for (const [key, value] of Object.entries(database.TV.Settings.Locale)) {
-		if (key !== "Netflix") assert.equal(full.args.find(arg => arg.key === `Locale.${key}`).defaultValue, value);
+		if (!["MLB", "Netflix"].includes(key)) assert.equal(full.args.find(arg => arg.key === `Locale.${key}`).defaultValue, value);
 		assert.equal(dev.args.find(arg => arg.key === `Locale.${key}`).defaultValue, value);
 	}
 	assert.equal(database.Default.Settings.Storage, "PersistentStore");
@@ -32,37 +32,38 @@ test("Default remains AUTO and Brand options inherit the shared preset map", () 
 		assert.equal(locale.name, "[地区] 默认 语言与地区");
 		assert.equal(locale.options[0].key, "AUTO");
 	}
-	for (const [key, name] of [
-		["AppleTV", "Apple TV"],
-		["F1", "F1"],
-		["MLS", "MLS"],
-		["MLB", "MLB"],
+	for (const [key, name, defaultValue] of [
+		["AppleTV", "Apple TV", "zh-Hans-SG"],
+		["F1", "F1", "en-US"],
+		["MLS", "MLS", "INHERIT"],
 	]) {
 		const locale = full.args.find(arg => arg.key === `Locale.${key}`);
 		assert.equal(locale.name, `[地区] ${name} 语言与地区`);
 		assert.equal(locale.options[0].key, "INHERIT");
-		assert.equal(locale.defaultValue, database.TV.Settings.Locale[key]);
+		assert.equal(locale.defaultValue, defaultValue);
 	}
 	const settings = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings");
 	assert.equal(settings.find(({ id }) => id === "@iRingo.TV.Settings.Locale.Default").val, "AUTO");
 });
 
-test("only dev exposes the Netflix locale preset with en-US as its default", () => {
-	const argument = dev.args.find(({ key }) => key === "Locale.Netflix");
-	assert.equal(argument.name, "[地区] Netflix 语言与地区");
-	assert.equal(argument.defaultValue, "en-US");
-	assert.equal(argument.options[0].key, "INHERIT");
-	assert.equal(
-		argsFull.some(({ key }) => key === "Locale.Netflix"),
-		false,
-	);
-	const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings").find(({ id }) => id === "@iRingo.TV.Settings.Locale.Netflix");
-	assert.equal(setting.val, "en-US");
-	assert.equal(setting.type, "selects");
-	assert.equal(
-		new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings").some(({ id }) => id === "@iRingo.TV.Settings.Locale.Netflix"),
-		false,
-	);
+test("only dev exposes the MLB and Netflix locale presets with en-US as their default", () => {
+	for (const brand of ["MLB", "Netflix"]) {
+		const argument = dev.args.find(({ key }) => key === `Locale.${brand}`);
+		assert.equal(argument.name, `[地区] ${brand} 语言与地区`);
+		assert.equal(argument.defaultValue, "en-US");
+		assert.equal(argument.options[0].key, "INHERIT");
+		assert.equal(
+			argsFull.some(({ key }) => key === `Locale.${brand}`),
+			false,
+		);
+		const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings").find(({ id }) => id === `@iRingo.TV.Settings.Locale.${brand}`);
+		assert.equal(setting.val, "en-US");
+		assert.equal(setting.type, "selects");
+		assert.equal(
+			new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings").some(({ id }) => id === `@iRingo.TV.Settings.Locale.${brand}`),
+			false,
+		);
+	}
 });
 
 test("Lumen search authentication is optional and exposed across all settings", () => {
@@ -85,13 +86,13 @@ test("main BoxJs keys and defaults are generated from the main parameter set", (
 		true,
 	);
 	assert.deepEqual(settings.find(item => item.id.endsWith(".Brands")).val, database.TV.Settings.Brands);
-	assert.equal(settings.find(item => item.id.endsWith(".Locale.F1")).val, "zh-Hans-SG");
+	assert.equal(settings.find(item => item.id.endsWith(".Locale.F1")).val, "en-US");
 	assert.equal(
 		settings.some(item => item.id.includes("CountryCode")),
 		false,
 	);
 	assert.equal(
-		settings.some(item => item.id.endsWith(".Locale.Lumen")),
+		settings.some(item => item.id.endsWith(".Locale.Lumen") || item.id.endsWith(".Locale.MLB")),
 		false,
 	);
 });
@@ -104,14 +105,14 @@ test("argument-only Storage stays out of dev BoxJs", () => {
 	);
 });
 
-test("dev offers Netflix while main keeps the other brand choices and both retire Tabs", () => {
+test("dev offers MLB and Netflix while main omits them and both retire Tabs", () => {
 	assert.deepEqual(
 		dev.args.find(({ key }) => key === "Brands").options.map(({ key }) => key),
 		["F1", "MLS", "MLB", "Lumen", "Netflix"],
 	);
 	assert.deepEqual(
 		argsFull.find(({ key }) => key === "Brands").options.map(({ key }) => key),
-		["F1", "MLS", "MLB", "Lumen"],
+		["F1", "MLS", "Lumen"],
 	);
 	for (const config of [release, full, dev])
 		assert.equal(

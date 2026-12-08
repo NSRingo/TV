@@ -10,7 +10,7 @@ const fixture = JSON.parse(readFileSync(new URL("fixtures/brand-localization.jso
 const sports = JSON.parse(readFileSync(new URL("fixtures/us-f1-home.json", import.meta.url)));
 const f1Id = "tvs.sbd.241000";
 const settings = { ...database.TV.Settings, Brands: [f1Id, "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen"] };
-const context = { pfm: "ipad", region: "us", settings };
+const context = { pfm: "ipad", settings };
 const sportsTitles = {
 	"en-US": "Explore F1, MLS, and MLB",
 	"zh-Hans": "探索 F1、MLS 和 MLB",
@@ -74,11 +74,11 @@ for (const sample of fixture.samples) {
 		shelf.items = shelf.items.filter(({ id }) => id !== f1Id);
 		const before = structuredClone(shelf);
 		before.header.title = sportsTitles[sample.locale];
-		injector.InjectBrick([shelf], {}, options);
+		injector.InjectSports([shelf], {}, options);
 		assert.equal(shelf.items.find(({ id }) => id === f1Id).title, f1.title);
 		assert.deepEqual({ ...shelf, items: shelf.items.filter(({ id }) => id !== f1Id) }, before);
 		const once = structuredClone(shelf);
-		injector.InjectBrick([shelf], {}, options);
+		injector.InjectSports([shelf], {}, options);
 		assert.deepEqual(shelf, once);
 		const channels = structuredClone(sports.body.data.channels);
 		const original = channels[f1Id];
@@ -90,7 +90,7 @@ for (const sample of fixture.samples) {
 	test(`${sample.locale}: supplementary sports brick localizes its header and captured card names`, () => {
 		const options = { ...context, locale: sample.locale };
 		const shelves = [{ id: "uts.col.home-popular-movies", items: [] }];
-		new InjectBrand({ settings }).InjectBrick(shelves, {}, options);
+		new InjectBrand({ settings }).InjectSports(shelves, {}, options);
 		const shelf = shelves[0];
 		assert.equal(shelf.header.title, sportsTitles[sample.locale]);
 		assert.equal(shelf.items.find(({ id }) => id === f1Id).title, f1.title);

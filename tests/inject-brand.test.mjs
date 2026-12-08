@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Console, Storage } from "@nsnanocat/util";
 import InjectBrand from "../src/class/InjectBrand.mjs";
-import { ResponseDev } from "./host.mjs";
-import { Response as ResponseRelease } from "./host.mjs";
+import { ResponseDev, Response as ResponseRelease } from "./host.mjs";
 
 const fixtures = JSON.parse(readFileSync(new URL("fixtures/channel-responses.json", import.meta.url)));
 const channelTypes = JSON.parse(readFileSync(new URL("fixtures/channel-types.json", import.meta.url)));
@@ -26,7 +25,9 @@ Console.logLevel = "OFF";
 test("third-party Config independently overrides both brand flags, including explicit false", async () => {
 	// 只替换私有配置生成各组样本，不为测试增加公开配置接口。
 	// Replace private configuration only, without adding a public configuration API for tests.
-	const source = readFileSync(new URL("../src/class/InjectBrand.mjs", import.meta.url), "utf8").replace('"@nsnanocat/util"', JSON.stringify(import.meta.resolve("@nsnanocat/util")));
+	const source = readFileSync(new URL("../src/class/InjectBrand.mjs", import.meta.url), "utf8")
+		.replace('"@nsnanocat/util"', JSON.stringify(import.meta.resolve("@nsnanocat/util")))
+		.replace('"@nsnanocat/url"', JSON.stringify(import.meta.resolve("@nsnanocat/url")));
 	for (const brandType of ["Channel", "App"]) {
 		const id = brandType === "Channel" ? brandId : "tvs.sbd.9000";
 		const selected = { Brands: [id] };
@@ -36,10 +37,10 @@ test("third-party Config independently overrides both brand flags, including exp
 				const configured = source.replace(`brandType: "${brandType}",`, `...${JSON.stringify(config)},`);
 				const { default: ConfiguredInjectBrand } = await import(`data:text/javascript;base64,${Buffer.from(configured).toString("base64")}`);
 				const body = { data: { channels: { [id]: { isApSubscription: false, isFirstParty: false, isSubscribed: false, isConsented: false } } } };
-				new ConfiguredInjectBrand({ settings: selected, pfm: "atv" }).InjectUTSConfigurationChannelsAndApps(body, { pfm: "atv", region: "tw", settings: selected });
+				new ConfiguredInjectBrand({ settings: selected, pfm: "atv" }).InjectUTSConfigurationChannelsAndApps(body, { pfm: "atv", settings: selected });
 				const brand = body.data.channels[id];
-				assert.equal(brand.isApSubscription, isApSubscription ?? (brandType === "Channel"), JSON.stringify(config));
-				assert.equal(brand.isFirstParty, isFirstParty ?? (brandType === "Channel"), JSON.stringify(config));
+				assert.equal(brand.isApSubscription, isApSubscription ?? brandType === "Channel", JSON.stringify(config));
+				assert.equal(brand.isFirstParty, isFirstParty ?? brandType === "Channel", JSON.stringify(config));
 				assert.equal(body.data.applicationProps.tabs[0].subTabs[0].brandType, brandType);
 				assert.equal(brand.isSubscribed, false);
 				assert.equal(brand.isConsented, false);
@@ -75,17 +76,14 @@ test("one instance searches concurrently with method-local context and mutates t
 	const canvasBody = { data: { canvas: { shelves } } };
 	const shelf = { id: "uts.col.search.TR", items: [{ id: "original" }] };
 	const shelfBody = { data: { shelf } };
-	const [canvasResult, shelfResult] = await Promise.all([
-		injector.InjectSearch(canvasBody, { pfm: "ipad", region: "tw", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey: "tablet-key" }),
-		injector.InjectTopResults(shelfBody, { pfm: "desktop", region: "us", settings, searchTerm: "Dune", lumenKey: "desktop-key" }),
-	]);
+	const [canvasResult, shelfResult] = await Promise.all([injector.InjectSearch(canvasBody, { pfm: "ipad", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey: "tablet-key" }), injector.InjectTopResults(shelfBody, { pfm: "desktop", settings, searchTerm: "Dune", lumenKey: "desktop-key" })]);
 	assert.equal(canvasResult, canvasBody);
 	assert.equal(canvasBody.data.canvas.shelves, shelves);
 	assert.equal(shelves[1], tr);
 	assert.equal(shelves[2], br);
 	assert.equal(tr.items[0].id, brandId);
 	assert.equal(br.items[0].id, brandId);
-	assert.equal(new URL(canvasBody.data.channels[brandId].url).pathname.split("/")[1], "tw");
+	assert.equal(new URL(canvasBody.data.channels[brandId].url).pathname.split("/")[1], "us");
 	assert.deepEqual(canvasBody.data.channels[brandId].appBundleIds, ["com.apple.tv"]);
 	assert.equal(shelfResult, shelfBody);
 	assert.equal(shelfBody.data.shelf, shelf);
@@ -119,7 +117,7 @@ for (const fixture of channelTypes.samples) {
 		];
 		for (const [path, method, body, itemOf] of cases) {
 			const injector = new InjectBrand({ settings });
-			await injector[method](body, method === "InjectSearch" || method === "InjectTopResults" || method === "InjectBrandResults" ? { pfm: fixture.pfm, region: "us", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey } : { pfm: fixture.pfm, region: "us", settings });
+			await injector[method](body, method === "InjectSearch" || method === "InjectTopResults" || method === "InjectBrandResults" ? { pfm: fixture.pfm, settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey } : { pfm: fixture.pfm, settings });
 			const brand = itemOf(body);
 			assert.equal(brand.id, brandId);
 			assert.equal(brand.name, "Lumen");
@@ -144,7 +142,7 @@ test("existing Lumen subscription, consent, installation and pin state is preser
 		const injector = new InjectBrand({ settings });
 		const state = { isConsented: false, isInstalled: false, isSubscribed: false, isPinned: true };
 		const body = { data: { channels: { [brandId]: { id: brandId, ...state } }, canvas: { shelves } } };
-		await injector[method](body, method === "InjectSearch" || method === "InjectTopResults" || method === "InjectBrandResults" ? { pfm: "desktop", region: "us", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey } : { pfm: "desktop", region: "us", settings });
+		await injector[method](body, method === "InjectSearch" || method === "InjectTopResults" || method === "InjectBrandResults" ? { pfm: "desktop", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey } : { pfm: "desktop", settings });
 		const brand = body.data.channels[brandId];
 		assert.deepEqual(Object.fromEntries(Object.keys(state).map(key => [key, brand[key]])), state);
 		assert.equal(brand.isApSubscription, true);
@@ -152,7 +150,7 @@ test("existing Lumen subscription, consent, installation and pin state is preser
 	}
 });
 
-test("configuration uses the explicit region and preserves it on repeated injection", () => {
+test("configuration uses the configured US template and preserves it on repeated injection", () => {
 	const injector = new InjectBrand({ settings });
 	const body = {
 		data: {
@@ -164,28 +162,37 @@ test("configuration uses the explicit region and preserves it on repeated inject
 			},
 		},
 	};
-	injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "ipad", region: "tw", settings });
+	injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "ipad", settings });
 	const tab = body.data.applicationProps.tabs[1].subTabs[0];
-	assert.equal(tab.target.url, `https://tv.apple.com/tw/channel/lumen/${brandId}`);
+	assert.equal(tab.target.url, `https://tv.apple.com/us/channel/lumen/${brandId}`);
 	assert.deepEqual(tab.universalLinks, [tab.target.url]);
 	const once = structuredClone(body);
-	injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "ipad", region: "tw", settings });
+	injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "ipad", settings });
 	assert.deepEqual(body, once);
 });
 
-test("new structures use the request storefront and preserve the existing channel group", async t => {
+test("new structures use configured US templates and preserve the existing channel group", async t => {
 	backend(t, { items: [] });
 	for (const path of ["/uts/v3/configurations", "/uts/v3/search/landing", "/uts/v3/search", "/uts/v3/shelves/uts.col.search.TR", "/uts/v3/shelves/uts.col.search.BR"]) {
 		t.mock.method(Storage, "getItem", () => ({}));
-		const body = { data: { applicationProps: { tabs: [{ id: "ChannelsAndApps", type: "ChannelsAndApps", subTabs: [{ target: { url: "https://tv.apple.com/tw/channel/disney/tvs.sbd.1000216" } }] }, { id: "Library", type: "Library" }] } } };
+		const body = {
+			data: {
+				applicationProps: {
+					tabs: [
+						{ id: "ChannelsAndApps", type: "ChannelsAndApps", subTabs: [{ target: { url: "https://tv.apple.com/tw/channel/disney/tvs.sbd.1000216" } }] },
+						{ id: "Library", type: "Library" },
+					],
+				},
+			},
+		};
 		const response = await ResponseDev(
 			{ url: `https://uts-api.itunes.apple.com${path}?sf=143470&pfm=ipad&caller=wlk&v=100&searchTerm=Lumen`, headers: {}, $argument: `Brands=Lumen&LumenKey=${lumenKey}&LogLevel=OFF` },
 			{ headers: { "Content-Type": "application/json" }, body: JSON.stringify(path === "/uts/v3/configurations" ? body : {}) },
 		);
 		const actual = JSON.parse(response.body);
-		assert.equal(actual.data.channels[brandId].url, `https://tv.apple.com/tw/channel/lumen/${brandId}`);
+		assert.equal(actual.data.channels[brandId].url, `https://tv.apple.com/us/channel/lumen/${brandId}`);
 		const categories = actual.data.canvas?.shelves ?? [actual.data.shelf].filter(Boolean);
-		for (const shelf of categories.filter(({ id }) => id.startsWith("uts.col.search."))) assert.match(shelf.header.url, /^https:\/\/tv.apple.com\/tw\/shelf\//);
+		for (const shelf of categories.filter(({ id }) => id.startsWith("uts.col.search."))) assert.match(shelf.header.url, /^https:\/\/tv.apple.com\/us\/shelf\//);
 	}
 });
 
@@ -193,7 +200,7 @@ test("configuration prepends a shared complete Brand target and preserves unrela
 	const injector = new InjectBrand({ settings });
 	const original = { type: "Channel", title: "Disney+", target: { id: "tvs.sbd.1000216" } };
 	const body = { data: { applicationProps: { tabs: [{ type: "WatchNow" }, { id: "ChannelsAndApps", type: "ChannelsAndApps", title: "Existing title", subTabs: [original, { target: { id: brandId }, title: "Old Lumen" }] }, { id: "Library", type: "Library" }], untouched: true }, channels: { other: { id: "other" } } } };
-	assert.equal(injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "desktop", region: "us", settings }), body);
+	assert.equal(injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "desktop", settings }), body);
 	const tab = body.data.applicationProps.tabs[1];
 	assert.equal(tab.title, "Existing title");
 	assert.equal(tab.subTabs.length, 2);
@@ -213,7 +220,7 @@ test("configuration prepends a shared complete Brand target and preserves unrela
 	assert.deepEqual(body.data.channels.other, { id: "other" });
 	assert.equal(body.data.channels.tvs, undefined);
 	const once = structuredClone(body);
-	injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "desktop", region: "us", settings });
+	injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "desktop", settings });
 	assert.deepEqual(body, once);
 });
 
@@ -238,7 +245,10 @@ for (const isPinned of [false, true]) {
 	});
 }
 
-for (const [variant, response] of [["release", ResponseRelease], ["dev", ResponseDev]]) {
+for (const [variant, response] of [
+	["release", ResponseRelease],
+	["dev", ResponseDev],
+]) {
 	for (const [pfm, width, height, source] of [
 		["iphone", 1024, 1024, "square"],
 		["ipad", 1024, 1024, "square"],
@@ -258,7 +268,7 @@ for (const [variant, response] of [["release", ResponseRelease], ["dev", Respons
 			const subTab = actual.data.applicationProps.tabs.find(({ type }) => type === "ChannelsAndApps").subTabs[0];
 			assert.deepEqual(actual.data.channels[brandId].images.appIcon, expected);
 			assert.equal(subTab.hexColor, "#080809");
-		assert.deepEqual(subTab.images.defaultImage, lumenSidebarImage);
+			assert.deepEqual(subTab.images.defaultImage, lumenSidebarImage);
 			const previous = structuredClone(actual);
 			previous.data.applicationProps.tabs.find(({ type }) => type === "ChannelsAndApps").subTabs[0].images.defaultImage = expected;
 			assert.deepEqual(await replay(t, "/uts/v3/configurations", previous, `caller=wlk&pfm=${pfm}&sf=143441&v=101`, response, "Brands=Lumen&LogLevel=OFF"), actual);
@@ -291,7 +301,7 @@ test("selected Lumen injection survives caller=wta without a channel group", asy
 });
 
 for (const fixture of fixtures.home) {
-	test(`real home door ${fixture.sf}: preserves original items, regions and pagination`, async t => {
+	test(`real home door ${fixture.sf}: preserves original items and pagination with configured link templates`, async t => {
 		const original = structuredClone(fixture.body);
 		original.data.canvas.nextToken = "canvas-pagination";
 		original.data.canvas.shelves[0].nextToken = "shelf-pagination";
@@ -300,7 +310,7 @@ for (const fixture of fixtures.home) {
 		const item = actual.data.canvas.shelves[0].sections[0].items[0];
 		assert.equal(item.id, brandId);
 		assert.equal(item.type, "Brand");
-		assert.match(item.url, new RegExp(`/${fixture.sf === "143470" ? "tw" : "us"}/channel/lumen/`));
+		assert.match(item.url, /\/us\/channel\/lumen\//);
 		assert.deepEqual([item.images.shelfItemImage.width, item.images.shelfItemImage.height], [1000, 1500]);
 		assert.deepEqual(await replay(t, "/uts/v3/canvases/Roots/tahoma_watchnow", actual, `sf=${fixture.sf}`, ResponseDev, "Brands=Lumen&LogLevel=OFF"), actual);
 		actual.data.canvas.shelves[0].sections[0].items.shift();
@@ -363,7 +373,10 @@ for (const [variant, response, brands] of [
 				if (!body.data) assert.deepEqual(shelf.header, { supportsSeeAllView: false });
 				const section = shelf.sections.find(({ id }) => id === "uts.shlfsect.moretv");
 				assert.equal(section.title, "Channels & Apps");
-				assert.deepEqual(section.items.map(({ id }) => id), [id]);
+				assert.deepEqual(
+					section.items.map(({ id }) => id),
+					[id],
+				);
 				assert.equal(actual.data.channels[id].id, id);
 				assert.deepEqual(await replay(t, "/uts/v3/canvases/Roots/watchNow", actual, "sf=143441&pfm=ipad", response, argument), actual);
 			}
@@ -384,7 +397,7 @@ for (const fixture of fixtures.search.filter(({ stage }) => stage === "landing")
 			const item = actual.data.canvas.shelves[0].items[0];
 			assert.equal(item.id, brandId);
 			assert.equal(item.type, "Brand");
-			assert.equal(item.url, `https://tv.apple.com/${fixture.sf === "143470" ? "tw" : "us"}/channel/lumen/${brandId}`);
+			assert.equal(item.url, `https://tv.apple.com/us/channel/lumen/${brandId}`);
 			assert.equal(
 				actual.data.canvas.shelves.some(({ id }) => id === "uts.col.search.BR"),
 				false,
@@ -453,7 +466,11 @@ test("missing or blank Lumen credentials preserve prefix-matched channel entries
 						shelves.map(({ id }) => id),
 						path.endsWith(".BR") ? ["uts.col.search.BR"] : topResultsOnly || path.endsWith(".TR") ? ["uts.col.search.TR"] : ["uts.col.search.TR", "uts.col.search.BR"],
 					);
-					for (const shelf of shelves) assert.deepEqual(shelf.items.map(({ id }) => id), [brandId]);
+					for (const shelf of shelves)
+						assert.deepEqual(
+							shelf.items.map(({ id }) => id),
+							[brandId],
+						);
 					assert.equal(actual.data.channels[brandId].id, brandId);
 					assert.deepEqual(await replay(t, path, actual, query.toString(), response, argument), actual);
 				}
@@ -539,7 +556,7 @@ for (const [term, matches] of [
 					[brandId],
 				);
 				assert.equal(new URL(shelf.header.url).searchParams.get("searchTerm"), term);
-				assert.match(shelf.header.url, /^https:\/\/tv.apple.com\/tw\/shelf\//);
+				assert.match(shelf.header.url, /^https:\/\/tv.apple.com\/us\/shelf\//);
 			}
 			assert.deepEqual(await replay(t, path, actual, query.toString()), actual);
 		}
@@ -676,7 +693,10 @@ test("backend failure preserves the prefix-matched channel entry", async t => {
 	for (const path of ["/uts/v3/search", "/uts/v3/shelves/uts.col.search.TR", "/uts/v3/shelves/uts.col.search.BR"]) {
 		const actual = await replay(t, path, {}, "searchTerm=lum&topResultsOnly=true");
 		const shelf = actual.data.shelf ?? actual.data.canvas.shelves[0];
-		assert.deepEqual(shelf.items.map(({ id }) => id), [brandId]);
+		assert.deepEqual(
+			shelf.items.map(({ id }) => id),
+			[brandId],
+		);
 	}
 	assert.equal(requests.length, 2);
 });

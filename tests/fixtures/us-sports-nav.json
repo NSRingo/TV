@@ -1,0 +1,54 @@
+{
+	"cachingPolicy": {
+		"cache": true,
+		"maxAge": 0,
+		"type": "RefreshWithCanvas"
+	},
+	"displayType": "epicShowcase",
+	"header": {
+		"supportsSeeAllView": false,
+		"title": "Explore F1 and MLS on Apple TV"
+	},
+	"id": "uts.col.tv-plus-sports-nav",
+	"items": [
+		{
+			"flavorType": "Flavor_D",
+			"id": "tvs.sbd.241000",
+			"images": {
+				"shelfItemImage": {
+					"height": 3636,
+					"isP3": true,
+					"joeColor": "b:rgb(165,12,0) p:rgb(224,239,248) s:rgb(214,228,238) t:rgb(213,194,198) q:rgb(204,185,191)",
+					"supportsLayeredImage": false,
+					"url": "https://is1-ssl.mzstatic.com/image/thumb/Features/v4/d1/46/52/d146522d-a22b-3e32-a492-ae5f6a44a97b/8a945c7b-f7bf-449f-b765-4de214a35e70.png/{w}x{h}EST.TVAESD01.{f}",
+					"width": 1680
+				}
+			},
+			"intents": ["NAVIGATE"],
+			"tagLine": "F1 on Apple TV",
+			"title": "Formula 1",
+			"type": "Brand",
+			"url": "https://tv.apple.com/us/channel/formula-1/tvs.sbd.241000?ctx_proot=tahoma_watchnow"
+		},
+		{
+			"flavorType": "Flavor_D",
+			"id": "tvs.sbd.7000",
+			"images": {
+				"shelfItemImage": {
+					"height": 3636,
+					"isP3": true,
+					"joeColor": "b:rgb(27,20,78) p:rgb(213,220,233) s:rgb(97,149,243) t:rgb(176,180,202) q:rgb(83,123,210)",
+					"supportsLayeredImage": false,
+					"url": "https://is1-ssl.mzstatic.com/image/thumb/Features/v4/11/fa/b4/11fab414-711c-4384-3e54-1a8f18177c06/7cb8aeb7-0f9a-4181-9d46-0a340b564283.png/{w}x{h}EST.TVAESD01.{f}",
+					"width": 1680
+				}
+			},
+			"intents": ["NAVIGATE"],
+			"tagLine": "MLS on Apple TV",
+			"title": "MLS",
+			"type": "Brand",
+			"url": "https://tv.apple.com/us/channel/mls/tvs.sbd.7000?ctx_proot=tahoma_watchnow"
+		}
+	],
+	"url": "https://tv.apple.com/us/collection/explore-f1-and-mls-on-apple-tv/uts.col.tv-plus-sports-nav?ctx_root=tahoma_watchnow&ctx_cvs=uts.tcvs.home-canvas&ctx_proot=tahoma_watchnow&ctx_shelf=uts.shlf.gen.tv-plus-sports-nav"
+}

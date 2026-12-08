@@ -148,7 +148,7 @@ for (const [variant, processResponse, processRequest] of [
 		test(`${variant}: Formula 1 follows its Locale preset for ${path}`, async t => {
 			t.mock.method(Storage, "getItem", () => ({}));
 			for (const [argument, storefront] of [
-				["", "143464"],
+				["", "143441"],
 				["Locale.F1=zh-Hant-TW", "143470"],
 				["Locale.F1=AUTO", "143465"],
 				["Locale.F1=ja-JP", "143462"],

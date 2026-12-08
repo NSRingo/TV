@@ -1,3 +1,4 @@
+import { URL } from "@nsnanocat/url";
 import { Lodash as _, Console } from "@nsnanocat/util";
 import InjectBrand from "../class/InjectBrand.mjs";
 import database from "../function/database.mjs";
@@ -20,7 +21,7 @@ export async function Response($request, $response) {
 	// 解析格式
 	const FORMAT = ($response.headers?.["Content-Type"] ?? $response.headers?.["content-type"])?.split(";")?.[0];
 	Console.info(`FORMAT: ${FORMAT}`);
-	const { Settings, Configs } = setENV("iRingo", "TV", database);
+	const { Settings } = setENV("iRingo", "TV", database);
 	Console.logLevel = Settings.LogLevel;
 	Settings.Brands = Settings.Brands.filter(id => id === "tvs.sbd.lumen");
 	if (!Settings.Brands.length) return $response;
@@ -56,16 +57,11 @@ export async function Response($request, $response) {
 			switch (url.hostname) {
 				case "www.lumen.ax": {
 					const Platform = url.searchParams.get("pfm"),
-						StoreFront = url.searchParams.get("sf") ?? url.searchParams.get("sfh")?.split("-")[0],
 						Version = Number(url.searchParams.get("v") ?? 84);
-					const Region =
-						Object.entries(Configs.Storefront)
-							.find(([, sf]) => sf === StoreFront)?.[0]
-							.toLowerCase() ?? "us";
 					const headers = Object.fromEntries(Object.entries($request.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
 					const Locale = url.searchParams.get("locale") || headers["x-apple-i-locale"] || headers["accept-language"]?.split(",")[0].split(";")[0] || "en";
 					/** @type {import('../class/InjectBrand.mjs').BrandContext} */
-					const brandContext = { pfm: Platform, region: Region, locale: Locale, settings: Settings, configs: Configs };
+					const brandContext = { pfm: Platform, locale: Locale, settings: Settings };
 					const injectBrand = new InjectBrand(brandContext);
 					// 路径判断
 					switch (PATHs.slice(0, 5).join("/")) {
@@ -90,7 +86,6 @@ export async function Response($request, $response) {
 														removeEmptyGenres(shelf);
 													}
 													// body.data.canvas.shelves ??= [];
-													// injectBrand.InjectWebsiteLink(body.data.canvas.shelves, { region: Region });
 													break;
 											}
 											break;

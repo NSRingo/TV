@@ -180,7 +180,7 @@ for (const [path, activityEnabled] of [
 		assert.equal(hero.header.url, actual.data.channels["tvs.sbd.lumen"].url);
 		assert.deepEqual(hero.header.images.headerImage, actual.data.channels["tvs.sbd.lumen"].images.appIcon);
 		const expected = structuredClone(fixtures.channel);
-		new InjectBrand({ settings }).InjectChannels(expected.data.channels, { pfm: "iphone", region: "tw", settings });
+		new InjectBrand({ settings }).InjectChannels(expected.data.channels, { pfm: "iphone", settings });
 		expected.data.channels["tvs.sbd.lumen"].isWatchlistEnabled = activityEnabled;
 		expected.data.channels["tvs.sbd.lumen"].shouldTrackPlayActivity = activityEnabled;
 		assert.deepEqual(actual.data.channels, JSON.parse(JSON.stringify(expected.data.channels)));
@@ -199,14 +199,14 @@ test("website injection mutates the supplied shelves, preserves rows and paginat
 	const originals = [...shelves];
 	body.data.canvas.nextToken = "page-two";
 	const inject = new InjectBrand({ settings });
-	assert.equal(inject.InjectWebsiteLink(shelves, { region: "tw", settings }), shelves);
+	assert.equal(inject.InjectWebsiteLink(shelves), shelves);
 	assert.equal(body.data.canvas.shelves, shelves);
 	assert.equal(body.data.canvas.nextToken, "page-two");
 	for (const [index, row] of originals.entries()) assert.equal(shelves[index], row);
 	const website = shelves.at(-1);
 	assert.equal(website.id, "edt.col.lumen-website");
 	assert.equal(website.displayType, "epicShowcase");
-	assert.equal(website.url, "https://tv.apple.com/tw/collection/edt.col.lumen-website");
+	assert.equal(website.url, "https://tv.apple.com/us/collection/edt.col.lumen-website");
 	assert.equal(website.items[0].type, "ExternalLink");
 	assert.equal(website.items[0].isExternalUrl, true);
 	assert.equal(website.items[0].flavorType, "Flavor_D");
@@ -214,13 +214,13 @@ test("website injection mutates the supplied shelves, preserves rows and paginat
 	assert.equal(website.items[0].shortNote, "https://www.lumen.ax/");
 	const expected = structuredClone(body);
 	shelves.at(-1).items[0].url = "https://example.test/stale";
-	inject.InjectWebsiteLink(shelves, { region: "tw", settings });
+	inject.InjectWebsiteLink(shelves);
 	assert.deepEqual(body, expected);
 });
 
 test("website injection populates an empty shelves array", () => {
 	const shelves = [];
-	new InjectBrand({ settings }).InjectWebsiteLink(shelves, { region: "us", settings });
+	new InjectBrand({ settings }).InjectWebsiteLink(shelves);
 	assert.equal(shelves.length, 1);
 	assert.equal(shelves[0].items[0].url, "https://www.lumen.ax/");
 });

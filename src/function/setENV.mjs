@@ -1,5 +1,5 @@
+import { Lodash as _, Console, Storage } from "@nsnanocat/util";
 import getStorage from "@nsnanocat/util/getStorage.mjs";
-import { Console, Lodash as _, Storage } from "@nsnanocat/util";
 
 /**
  * 合并请求设置并将品牌选项解析为 ID。
@@ -28,7 +28,6 @@ export default function setENV(name, platforms, database) {
 	/***************** Caches *****************/
 	//Console.debug(`typeof Caches: ${typeof Caches}`, `Caches: ${JSON.stringify(Caches)}`);
 	/***************** Configs *****************/
-	//Configs.Storefront = new Map(Configs.Storefront);
 	Console.log("✅ Set Environment Variables");
 	return { Settings, Caches, Configs };
 }

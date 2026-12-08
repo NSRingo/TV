@@ -3,26 +3,11 @@ export default {
 		Settings: {
 			ThirdParty: false,
 			isWorkaroundSSLPinning: true,
-			Locale: { Default: "AUTO", AppleTV: "zh-Hans-SG", F1: "zh-Hans-SG", MLS: "zh-Hans-SG", MLB: "en-US", Netflix: "en-US" },
+			Locale: { Default: "AUTO", AppleTV: "zh-Hans-SG", F1: "en-US", MLS: "INHERIT", MLB: "en-US", Netflix: "en-US" },
 			LumenKey: "",
-			Brands: ["F1", "MLS", "MLB", "Lumen"],
+			Brands: ["F1", "MLS", "Lumen"],
 		},
 		Configs: {
-			Locale: {
-				"zh-Hans-CN": { locale: "zh-Hans", countryCode: "CN", label: "简体中文（中国大陆）" },
-				"zh-Hans-SG": { locale: "zh-Hans", countryCode: "SG", label: "简体中文（新加坡）" },
-				"zh-Hans-US": { locale: "zh-Hans", countryCode: "US", label: "简体中文（美国）" },
-				"zh-Hant-TW": { locale: "zh-Hant", countryCode: "TW", label: "繁体中文（中国台湾）" },
-				"zh-Hant-HK": { locale: "zh-Hant", countryCode: "HK", label: "繁体中文（中国香港）" },
-				"yue-Hant-HK": { locale: "yue-Hant", countryCode: "HK", label: "粤语繁体（中国香港）" },
-				"en-US": { locale: "en-US", countryCode: "US", label: "英语（美国）" },
-				"en-GB": { locale: "en-GB", countryCode: "GB", label: "英语（英国）" },
-				"en-AU": { locale: "en-AU", countryCode: "AU", label: "英语（澳大利亚）" },
-				"en-CA": { locale: "en-CA", countryCode: "CA", label: "英语（加拿大）" },
-				"en-IE": { locale: "en-IE", countryCode: "IE", label: "英语（爱尔兰）" },
-				"ja-JP": { locale: "ja-JP", countryCode: "JP", label: "日语（日本）" },
-				"ko-KR": { locale: "ko-KR", countryCode: "KR", label: "韩语（韩国）" },
-			},
 			Brand: {
 				AppleTV: "tvs.sbd.4000",
 				F1: "tvs.sbd.241000",

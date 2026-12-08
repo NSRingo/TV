@@ -53,7 +53,12 @@ for (const fixture of baseline.cases) {
 				if (original.searchParams.has(key)) expected.query[key] = original.searchParams.get(key);
 				else delete expected.query[key];
 			}
-			for (const key of Object.keys(expected.headers ?? {})) if (key.toLowerCase() === "x-apple-store-front") expected.headers[key] = fixture.request.headers[key];
+			for (const key of Object.keys(expected.headers ?? {})) {
+				if (key.toLowerCase() === "x-apple-store-front") {
+					const StoreFront = original.searchParams.get("sf") ?? original.searchParams.get("sfh")?.split("-")[0];
+					expected.headers[key] = StoreFront ? fixture.request.headers[key].replace(/\d{6}/, StoreFront) : fixture.request.headers[key];
+				}
+			}
 			if (fixture.request.body !== undefined) expected.body = fixture.request.body;
 			const result = await (fixture.variant === "dev" ? RequestDev : Request)(request);
 			assert.equal(result.$response, undefined);
@@ -73,17 +78,12 @@ for (const [variant, processResponse, origin, path, body, brandId] of [
 	["dev", ResponseDev, "https://uts-api.itunes.apple.com", "/uts/v3/configurations", { data: { applicationProps: { tabs: [] } } }, "tvs.sbd.lumen"],
 	["lumen", ResponseLumen, "https://www.lumen.ax/api/appletv/v1", "/uts/v3/canvases/Channels/tvs.sbd.lumen", { data: { canvas: { shelves: [] } } }, "tvs.sbd.lumen"],
 ]) {
-	test(`${variant}: resolves sfh storefronts while preserving sf precedence and the default region`, async t => {
+	test(`${variant}: response navigation keeps the configured US template across request storefronts`, async t => {
 		t.mock.method(Storage, "getItem", () => ({}));
-		for (const [query, region] of [
-			["sfh=143470-18,33", "tw"],
-			["sf=143462&sfh=143470-18,33", "jp"],
-			["sf=143441", "us"],
-			["", "us"],
-		]) {
+		for (const query of ["sfh=143470-18,33", "sf=143462&sfh=143470-18,33", "sf=143441", ""]) {
 			const request = { url: `${origin}${path}?caller=wlk&pfm=atv&region=TW&v=101&${query}`, method: "POST", headers: {}, $argument: "LogLevel=OFF" };
 			const result = await processResponse(request, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-			assert.equal(new URL(JSON.parse(result.body).data.channels[brandId].url).pathname.split("/")[1], region, query);
+			assert.equal(new URL(JSON.parse(result.body).data.channels[brandId].url).pathname.split("/")[1], "us", query);
 		}
 	});
 }
@@ -96,7 +96,7 @@ test("Storage precedence merges nested settings and preserves database defaults"
 	assert.equal(persistent.ThirdParty, false);
 	assert.equal(persistent.Storage, "PersistentStore");
 	assert.equal(persistent.Locale.F1, "zh-Hant-TW");
-	assert.equal(persistent.Locale.MLS, "zh-Hans-SG");
+	assert.equal(persistent.Locale.MLS, "INHERIT");
 	globalThis.$argument = qs.parse("Storage=Argument&ThirdParty=true&Locale.F1=zh-Hans-US&LogLevel=OFF");
 	const argument = setENV("iRingo", "TV", database).Settings;
 	assert.equal(argument.ThirdParty, true);
@@ -105,7 +105,7 @@ test("Storage precedence merges nested settings and preserves database defaults"
 	const defaults = setENV("iRingo", "TV", database).Settings;
 	assert.equal(defaults.ThirdParty, false);
 	assert.equal(defaults.Storage, "PersistentStore");
-	assert.equal(defaults.Locale.F1, "zh-Hans-SG");
+	assert.equal(defaults.Locale.F1, "en-US");
 	assert.equal(JSON.stringify(database), original);
 });
 
@@ -146,7 +146,7 @@ test("empty BoxJs and argument arrays disable brand injection with normal Storag
 		globalThis.$argument = { Storage: "Argument", Brands: [], LogLevel: "OFF" };
 		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, []);
 		globalThis.$argument = { Storage: "database", Brands: [], LogLevel: "OFF" };
-		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, ["tvs.sbd.241000", "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen"]);
+		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, ["tvs.sbd.241000", "tvs.sbd.7000", "tvs.sbd.lumen"]);
 	}
 });
 
@@ -156,14 +156,14 @@ test("successive settings do not leak to subsequent calls", t => {
 	const first = setENV("iRingo", "TV", database).Settings;
 	assert.deepEqual(first.Brands, ["edt.item.62327df1-6874-470e-98b2-a5bbeac509a2"]);
 	assert.equal(first.Locale.F1, "zh-Hans-US");
-	first.Locale.F1 = "zh-Hant-HK";
+	first.Locale.F1 = "yue-Hant-HK";
 	globalThis.$argument = qs.parse({ LogLevel: "OFF" });
 	const second = setENV("iRingo", "TV", database).Settings;
 	assert.deepEqual(
 		second.Brands,
 		database.TV.Settings.Brands.flatMap(brand => database.TV.Configs.Brand[brand]),
 	);
-	assert.equal(second.Locale.F1, "zh-Hans-SG");
+	assert.equal(second.Locale.F1, "en-US");
 });
 
 test("LumenKey follows normal settings precedence", t => {

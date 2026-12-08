@@ -1,12 +1,11 @@
+import { URL } from "@nsnanocat/url";
 import { Lodash as _, Console, fetch } from "@nsnanocat/util";
 
 /**
  * @typedef {Object} BrandContext
  * @property {string|null} [pfm] - 请求的官方平台；desktop 或缺少时不补入 App，其他品牌据此选择宿主 / Official platform; desktop or missing values exclude Apps and select the host for other brands.
- * @property {string} region - 本次响应的小写地区码。
  * @property {string} [locale] - 响应入口已确定的语言；省略时使用英文 / Locale resolved by the response entrypoint; defaults to English when omitted.
  * @property {Omit<import('../types').Settings, 'Brands'> & {Brands: string[]}} settings - setENV 已将 Brands 转换为 ID 数组的请求设置 / Request settings with Brands resolved to IDs by setENV.
- * @property {Object} [configs] - Brand ID 与 Locale 预设的静态映射；省略时链接沿用响应地区 / Static Brand ID and Locale preset mappings; links use the response region when omitted.
  */
 
 /**
@@ -16,7 +15,7 @@ import { Lodash as _, Console, fetch } from "@nsnanocat/util";
  * @property {boolean} [isFirstParty] - 第三方内置接入标志；指定时优先，省略时按 brandType 派生。
  * @property {string} id - Brand 完整 ID。
  * @property {string} name - 品牌名称。
- * @property {string} [url] - 频道 URL；第三方模板支持 {id} 与 {region} / Brand URL, supporting {id} and {region} in third-party templates.
+ * @property {string} [url] - 频道 URL；第三方模板支持 {id} / Brand URL, supporting {id} in third-party templates.
  * @property {Object} tab - 苹果根导航或第三方频道子导航模板；共用分组保存在 #Config.ChannelsAndApps。
  * @property {string} [tab.title] - 苹果根导航标题；第三方子导航使用 Brand 标题。
  * @property {string} tab.type - 官方导航类型，只用于协议输出。
@@ -62,8 +61,8 @@ import { Lodash as _, Console, fetch } from "@nsnanocat/util";
  */
 export default class InjectBrand {
 	/**
-	 * 按品牌设置和平台初始化配置；语言、地区等参数由各注入方法传给 Build。
-	 * Initialize brands for the selected settings and platform; injection methods pass locale, region and other context to builders.
+	 * 按品牌设置和平台初始化配置；语言等参数由各注入方法传给 Build。
+	 * Initialize brands for the selected settings and platform; injection methods pass locale and other context to builders.
 	 * @param {Pick<BrandContext, 'settings'|'pfm'>} options - 品牌设置与官方平台 / Brand settings and official platform.
 	 */
 	constructor({ settings, pfm }) {
@@ -88,6 +87,7 @@ export default class InjectBrand {
 			"Channels & Apps": { "zh-Hans": "频道和 App", "zh-Hant": "頻道和 App", yue: "頻道和 App", ja: "チャンネル＆アプリ", ko: "채널 및 앱" },
 			"Friday Night Baseball": { ja: "Apple TV フライデーナイト ベースボール" },
 			"Explore F1, MLS, and MLB": { "zh-Hans": "探索 F1、MLS 和 MLB", "zh-Hant": "探索 F1、MLS 和 MLB", yue: "探索 F1、MLS 和 MLB", ja: "F1、MLS、MLBをチェック", ko: "F1, MLS, MLB 둘러보기" },
+			"Explore F1 and MLS on Apple TV": { "zh-Hans": "探索 Apple TV 上的 F1 和 MLS", "zh-Hant": "探索 Apple TV 上的 F1 和 MLS", yue: "探索 Apple TV 上的 F1 和 MLS", ja: "Apple TVでF1とMLSをチェック", ko: "Apple TV에서 F1과 MLS 살펴보기" },
 		};
 		const normalized = locale.trim().replaceAll("_", "-").toLowerCase();
 		const language = normalized.split("-")[0] === "zh" ? (/^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(normalized) ? "zh-Hant" : "zh-Hans") : normalized.split("-")[0];
@@ -101,7 +101,7 @@ export default class InjectBrand {
 	/**
 	 * 服务身份、原生 tab 和各场景素材；所有功能选择直接使用 ID。
 	 * 苹果品牌及搜索素材来自美服搜索落地页；F1/MLS 首页素材来自原站体育 brick。
-	 * @type {{ChannelsAndApps: Object, appleOrder: string[], brands: BrandConfig[], bricks: Object[]}}
+	 * @type {{ChannelsAndApps: Object, appleOrder: string[], brands: BrandConfig[], epicShowcase: Object, bricks: Object[]}}
 	 */
 	#Config = {
 		// 原站 Apple TV 仅作为定位锚点，F1、MLS 按此顺序补入。
@@ -349,7 +349,7 @@ export default class InjectBrand {
 
 				id: "tvs.sbd.lumen",
 				name: "Lumen",
-				url: "https://tv.apple.com/{region}/channel/lumen/{id}",
+				url: "https://tv.apple.com/us/channel/lumen/{id}",
 				searchURL: "https://www.lumen.ax/api/appletv/v1/search",
 				website: "https://www.lumen.ax/",
 				hexColor: "#080809",
@@ -461,6 +461,60 @@ export default class InjectBrand {
 				},
 			},
 		],
+		epicShowcase: {
+			cachingPolicy: {
+				cache: true,
+				maxAge: 0,
+				type: "RefreshWithCanvas",
+			},
+			displayType: "epicShowcase",
+			header: {
+				supportsSeeAllView: false,
+				title: "Explore F1 and MLS on Apple TV",
+			},
+			id: "uts.col.tv-plus-sports-nav",
+			items: [
+				{
+					flavorType: "Flavor_D",
+					id: "tvs.sbd.241000",
+					images: {
+						shelfItemImage: {
+							height: 3636,
+							isP3: true,
+							joeColor: "b:rgb(165,12,0) p:rgb(224,239,248) s:rgb(214,228,238) t:rgb(213,194,198) q:rgb(204,185,191)",
+							supportsLayeredImage: false,
+							url: "https://is1-ssl.mzstatic.com/image/thumb/Features/v4/d1/46/52/d146522d-a22b-3e32-a492-ae5f6a44a97b/8a945c7b-f7bf-449f-b765-4de214a35e70.png/{w}x{h}EST.TVAESD01.{f}",
+							width: 1680,
+						},
+					},
+					intents: ["NAVIGATE"],
+					tagLine: "F1 on Apple TV",
+					title: "Formula 1",
+					type: "Brand",
+					url: "https://tv.apple.com/us/channel/formula-1/tvs.sbd.241000?ctx_proot=tahoma_watchnow",
+				},
+				{
+					flavorType: "Flavor_D",
+					id: "tvs.sbd.7000",
+					images: {
+						shelfItemImage: {
+							height: 3636,
+							isP3: true,
+							joeColor: "b:rgb(27,20,78) p:rgb(213,220,233) s:rgb(97,149,243) t:rgb(176,180,202) q:rgb(83,123,210)",
+							supportsLayeredImage: false,
+							url: "https://is1-ssl.mzstatic.com/image/thumb/Features/v4/11/fa/b4/11fab414-711c-4384-3e54-1a8f18177c06/7cb8aeb7-0f9a-4181-9d46-0a340b564283.png/{w}x{h}EST.TVAESD01.{f}",
+							width: 1680,
+						},
+					},
+					intents: ["NAVIGATE"],
+					tagLine: "MLS on Apple TV",
+					title: "MLS",
+					type: "Brand",
+					url: "https://tv.apple.com/us/channel/mls/tvs.sbd.7000?ctx_proot=tahoma_watchnow",
+				},
+			],
+			url: "https://tv.apple.com/us/collection/explore-f1-and-mls-on-apple-tv/uts.col.tv-plus-sports-nav?ctx_root=tahoma_watchnow&ctx_cvs=uts.tcvs.home-canvas&ctx_proot=tahoma_watchnow&ctx_shelf=uts.shlf.gen.tv-plus-sports-nav",
+		},
 		bricks: [
 			{
 				id: "uts.col.tv-plus-sports-nav-brick",
@@ -564,14 +618,12 @@ export default class InjectBrand {
 	/**
 	 * 在频道或 Room 末尾追加独立官网外链；不改变 Brand 导航或客户端自动生成的 App 页脚。
 	 * @param {Object[]} shelves - 原响应的 `body.data.canvas.shelves` 数组，由调用方确认存在或初始化。
-	 * @param {BrandContext} options - 本次地区与频道筛选上下文，官网外链仅处理第三方配置。
 	 * @returns {Object[]} 原 `body.data.canvas.shelves` 数组引用；保留其他行，重复调用替换同 ID 外链行。
 	 * @see https://github.com/NSRingo/apple.TVKit/blob/main/docs/lumen-open-app-and-website.md
 	 */
-	InjectWebsiteLink(shelves, options) {
-		const { region } = options;
+	InjectWebsiteLink(shelves) {
 		for (const config of this.#Config.brands.filter(({ website }) => website)) {
-			const shelf = this.#BuildWebsiteShelf(config, region);
+			const shelf = this.#BuildWebsiteShelf(config);
 			const index = shelves.findIndex(({ id }) => id === shelf.id);
 			switch (index) {
 				case -1:
@@ -687,22 +739,62 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * 原位补齐配置 brick；缺行时在热门电影前创建，不在其他分页重复插入。
+	 * 按 MLB 选择使用旧 brick，否则为 F1/MLS 使用当前 epicShowcase；原位更新已有体育行或在热门电影前插入。
+	 * Use the legacy brick when MLB is selected, otherwise use the current epicShowcase for F1/MLS, updating an existing sports shelf or inserting before popular movies.
 	 * @param {Object[]} shelves - 原响应的 `body.data.canvas.shelves` 数组，由调用方确认存在。
 	 * @param {Record<string, Object>} channels - 原响应的 `body.data.channels` 字典，由调用方确认存在或初始化。
 	 * @param {BrandContext} options - 本次请求上下文；settings.Brands 仅控制补入，已有卡片保留 / Request context; brand selection only supplements missing cards.
 	 * @returns {Object[]} 原 shelves 引用；Brand 元数据同时补入 channels，Room 不创建品牌记录。
 	 */
-	InjectBrick(shelves, channels, options) {
-		for (const config of this.#Config.bricks) {
-			let index = shelves.findIndex(({ id }) => id === config.id);
-			const state = shelves[index];
-			if (index === -1) index = shelves.findIndex(({ id }) => id === "uts.col.home-popular-movies");
-			if (index === -1) continue;
-			const shelf = this.#BuildBrick(config, options, state);
-			if (shelf.items.length) {
-				if (!state) shelves.splice(index, 0, shelf);
-				for (const brand of this.#Config.brands.filter(({ id }) => config.items.some(item => item.id === id))) channels[brand.id] = this.#BuildBrand(brand, options, channels[brand.id]);
+	InjectSports(shelves, channels, options) {
+		let config;
+		switch (true) {
+			case options.settings.Brands.includes("edt.item.62327df1-6874-470e-98b2-a5bbeac509a2"):
+				config = this.#Config.bricks[0];
+				break;
+			case options.settings.Brands.includes("tvs.sbd.241000") || options.settings.Brands.includes("tvs.sbd.7000"):
+				config = this.#Config.epicShowcase;
+				break;
+		}
+		switch (config) {
+			case undefined:
+				break;
+			default: {
+				let index = shelves.findIndex(({ id }) => id === config.id);
+				let state = shelves[index];
+				switch (index) {
+					case -1:
+						index = shelves.findIndex(({ id }) => id === this.#Config.epicShowcase.id || this.#Config.bricks.some(config => config.id === id));
+						state = shelves[index];
+						break;
+				}
+				switch (index) {
+					case -1:
+						index = shelves.findIndex(({ id }) => id === "uts.col.home-popular-movies");
+						state = undefined;
+						break;
+				}
+				switch (index) {
+					case -1:
+						break;
+					default: {
+						const shelf = this.#BuildSportsShelf(config, options, state);
+						switch (shelf.items.length) {
+							case 0:
+								break;
+							default:
+								switch (shelf === state) {
+									case false:
+										shelves.splice(index, state ? 1 : 0, shelf);
+										break;
+								}
+								for (const brand of this.#Config.brands.filter(({ id }) => config.items.some(item => item.id === id))) channels[brand.id] = this.#BuildBrand(brand, options, channels[brand.id]);
+								break;
+						}
+						break;
+					}
+				}
+				break;
 			}
 		}
 		return shelves;
@@ -712,7 +804,7 @@ export default class InjectBrand {
 	 * 在原站 Browse 网格补齐苹果频道并首插第三方；缺少网格时仅为第三方创建。
 	 * 两条 landing 路径共用此结构，不生成 Room 或搜索结果 BR 行。
 	 * @param {Object} body - 原响应正文，同时读写 `body.data.canvas.shelves` 和 `body.data.channels`。
-	 * @param {BrandContext} options - 本次请求上下文；苹果频道使用 settings.Brands 与对应地区设置 / Request context with selected brand IDs and region settings.
+	 * @param {BrandContext} options - 本次请求上下文；使用 settings.Brands 选择苹果频道 / Request context with selected brand IDs.
 	 * @returns {Object} 原 body 引用。
 	 */
 	InjectSearchLanding(body, options) {
@@ -895,23 +987,20 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * 按原生顺序补入启用的 Brand/Room 卡片，在输出时本地化行标题和新增卡片名称，保留已有卡片和未知字段。
-	 * Supplement enabled Brand/Room cards in native order, localizing headers and new card names on output while preserving existing cards and unknown fields.
+	 * 按原生顺序补入启用的 Brand/Room 卡片；同模板保留原行，切换模板时继承原有卡片。
+	 * Supplement enabled Brand/Room cards in native order, preserving the existing shelf for the same template and retaining its cards when switching templates.
 	 * @private
-	 * @param {Object} config - #Config.bricks 中保存的官方 brick 原文模板 / Unlocalized official brick template from #Config.bricks.
-	 * @param {BrandContext} options - 本次语言与品牌地区预设；INHERIT/AUTO 沿用响应地区 / Locale and Brand region presets; INHERIT/AUTO use the response region.
-	 * @param {Object} [state] - 已有 shelf；缺少时复制模板 / Existing shelf; copy the template when absent.
+	 * @param {Object} config - #Config.epicShowcase 或 #Config.bricks 中保存的原站模板 / Original template from #Config.epicShowcase or #Config.bricks.
+	 * @param {BrandContext} options - 本次语言与品牌选择 / Locale and brand selection for this response.
+	 * @param {Object} [state] - 任一已知模板的已有 shelf；切换时仅继承其 items / Existing shelf in either known template; only its items are inherited when switching.
 	 * @returns {Object} 原位补齐的已有 shelf 或新建 shelf；全关时不添加卡片 / Existing shelf supplemented in place or a new shelf; no cards are added when all brands are disabled.
 	 */
-	#BuildBrick(config, { region, locale, settings, configs }, state) {
-		const shelf = state ?? { ...config, header: { ...config.header }, cachingPolicy: { ...config.cachingPolicy }, url: config.url.replace("/us/", `/${region}/`), items: [] };
+	#BuildSportsShelf(config, { locale, settings }, state) {
+		const shelf = state?.id === config.id ? state : { ...config, header: { ...config.header }, cachingPolicy: { ...config.cachingPolicy }, items: [...(state?.items ?? [])] };
 		this.#Localize(shelf, ["header.title"], locale);
 		for (const [position, item] of config.items.entries()) {
 			if (!settings.Brands.includes(item.id) || shelf.items.some(({ id }) => id === item.id)) continue;
-			const preset = settings.Locale[Object.keys(configs?.Brand ?? {}).find(key => configs.Brand[key] === item.id)];
-			const country = configs?.Locale?.[preset]?.countryCode ?? "AUTO";
-			const itemRegion = country === "AUTO" ? region : country.toLowerCase();
-			const card = this.#Localize({ ...item, url: item.url.replace("/us/", `/${itemRegion}/`), images: { shelfItemImage: { ...item.images.shelfItemImage } } }, ["title"], locale);
+			const card = this.#Localize({ ...item, url: item.url, images: { shelfItemImage: { ...item.images.shelfItemImage } } }, ["title"], locale);
 			if (item.intents) card.intents = [...item.intents];
 			const later = config.items.slice(position + 1);
 			let index = later.map(({ id }) => shelf.items.findIndex(entry => entry.id === id)).find(index => index >= 0) ?? -1;
@@ -932,16 +1021,15 @@ export default class InjectBrand {
 	 * 采用美服实际 ExternalLink 的 epicShowcase / Flavor_D 包装，不伪造 Brand 的打开 App 字段。
 	 * @private
 	 * @param {BrandConfig} config - #Config.brands 中包含 website 的第三方品牌配置。
-	 * @param {string} region - 用于 collection URL 的小写地区码。
-	 * @returns {Object} 独立官网行；URL 由客户端外链路由转换为 AppPunchout.contextData.openUrl。
+	 * @returns {Object} 独立官网行；collection URL 保留美服模板，URL 由客户端外链路由转换为 AppPunchout.contextData.openUrl。
 	 */
-	#BuildWebsiteShelf(config, region) {
+	#BuildWebsiteShelf(config) {
 		const id = config.id.split(".").at(-1);
 		return {
 			id: `edt.col.${id}-website`,
 			displayType: "epicShowcase",
 			header: { supportsSeeAllView: false },
-			url: `https://tv.apple.com/${region}/collection/edt.col.${id}-website`,
+			url: `https://tv.apple.com/us/collection/edt.col.${id}-website`,
 			items: [
 				{
 					id: `edt.item.${id}-website`,
@@ -1011,15 +1099,15 @@ export default class InjectBrand {
 	 * 组装 data.canvas.shelves[] 或 data.shelf 使用的官方 TR、BR 分类，并按本次语言生成标题。
 	 * Build official TR/BR categories for data.canvas.shelves[] or data.shelf, generating titles for this locale.
 	 * @private
-	 * @param {BrandContext} context - 使用其中的地区码和已确定的语言 / Context containing the region and resolved locale.
+	 * @param {BrandContext} context - 使用其中已确定的语言 / Context containing the resolved locale.
 	 * @param {string} term - 需要编码到分类导航 URL 的原始搜索词 / Original search term to encode in category URLs.
 	 * @returns {Object[]} TR、BR 顺序的分类对象，保留官方 ID 契约 / Category objects in TR/BR order, preserving official IDs.
 	 */
-	#BuildSearchCategoryShelves({ region, locale }, term) {
+	#BuildSearchCategoryShelves({ locale }, term) {
 		return [{ id: "uts.col.search.TR", title: "Top Results", displayType: "cardLockup", slug: "top-results" }, this.#Localize({ id: "uts.col.search.BR", title: "Channels & Apps", displayType: "lockup", slug: "channels--apps" }, ["title"], locale)].map(({ slug, ...category }) => ({
 			...category,
-			header: { title: category.title, supportsSeeAllView: true, url: `https://tv.apple.com/${region}/shelf/${slug}/${category.id}?searchTerm=${encodeURIComponent(term)}` },
-			url: `https://tv.apple.com/${region}/collection/${slug}/${category.id}?searchTerm=${encodeURIComponent(term)}`,
+			header: { title: category.title, supportsSeeAllView: true, url: `https://tv.apple.com/us/shelf/${slug}/${category.id}?searchTerm=${encodeURIComponent(term)}` },
+			url: `https://tv.apple.com/us/collection/${slug}/${category.id}?searchTerm=${encodeURIComponent(term)}`,
 			items: [],
 		}));
 	}
@@ -1092,12 +1180,12 @@ export default class InjectBrand {
 	 * Preserve upstream Apple brands; localize newly built brand names, retaining third-party integration definitions and title precedence.
 	 * @private
 	 * @param {BrandConfig} config - #Config.brands 中的服务身份、端点、素材与原文名称 / Service identity, endpoints, images and unlocalized names from #Config.brands.
-	 * @param {BrandContext} options - 本次语言、平台与地区；平台决定宿主和 App 图标，Netflix URL 固定美服 / Locale, platform and region; platform selects the host and App icon, while Netflix URLs use the US storefront.
+	 * @param {BrandContext} options - 本次语言与平台；平台决定宿主和 App 图标，链接保留配置模板 / Locale and platform; platform selects the host and App icon, while links preserve configured templates.
 	 * @param {Object} [state] - 已有品牌记录；保留其订阅、安装、同意和固定状态 / Existing brand record, preserving subscription, installation, consent and pinning state.
 	 * @returns {Object} 导航、卡片和 data.channels[id] 共用的完整 Brand / Complete Brand shared by navigation, cards and data.channels[id].
 	 * @see https://github.com/NSRingo/apple.TVKit/blob/main/docs/channels-apps-brand-taxonomy.md
 	 */
-	#BuildBrand(config, { pfm, region, locale, settings, configs }, state) {
+	#BuildBrand(config, { pfm, locale }, state) {
 		// Config 的 App 身份优先，缺少时采用官方平台宿主，tvOS 图标优先取 images.tvOSAppIcon。
 		// Configured App identity takes precedence over the platform host, and tvOS icons prefer images.tvOSAppIcon.
 		const images = { ...config.images };
@@ -1127,14 +1215,12 @@ export default class InjectBrand {
 				break;
 			default: {
 				if (state) return state;
-				const preset = settings.Locale[Object.keys(configs?.Brand ?? {}).find(key => configs.Brand[key] === config.id)];
-				const country = configs?.Locale?.[preset]?.countryCode ?? "AUTO";
 				const brand = {
 					id: config.id,
 					name: config.name,
 					title: config.name,
 					type: "Brand",
-					url: config.url.replace("/us/", `/${country === "AUTO" ? region : country.toLowerCase()}/`),
+					url: config.url,
 					hexColor: "#000000",
 					...config.metadata,
 					...appHost,
@@ -1150,7 +1236,7 @@ export default class InjectBrand {
 			title: config.title ?? state?.title ?? config.name,
 			type: config.type ?? "Brand",
 			flavor: config.flavor ?? "FullBleed",
-			url: (config.url ?? `https://tv.apple.com/{region}/channel/{id}`).replace("{id}", config.id).replace("{region}", region),
+			url: (config.url ?? `https://tv.apple.com/us/channel/{id}`).replace("{id}", config.id),
 			searchURL: config.searchURL ?? state?.searchURL,
 			intents: [...(config.intents ?? state?.intents ?? ["NAVIGATE"])],
 			isPinned: state?.isPinned ?? config.isPinned ?? false,
