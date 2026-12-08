@@ -706,27 +706,21 @@ export default class InjectBrand {
 	InjectWatchNowLockup(body, options) {
 		const configs = this.#Config.brands;
 		const shelves = body.data?.canvas?.shelves ?? [];
-		let channelsAndApps;
-		for (const shelf of shelves) {
-			switch (shelf.displayType) {
-				case "channelLockup":
-				case "brandLockup":
-					if (configs.length) {
-						body.data.channels ??= {};
-						this.#InjectCards(body.data.channels, shelf, configs, options, "tahoma_watchnow");
-					}
-					break;
-				case "doorLockupWithSections":
-					channelsAndApps ??= shelf.sections?.find(({ id }) => id === "uts.shlfsect.moretv");
-					break;
+		const { matches: lockups } = this.#FindShelves(shelves, ({ displayType }) => displayType === "channelLockup" || displayType === "brandLockup");
+		for (const shelf of lockups) {
+			if (configs.length) {
+				body.data.channels ??= {};
+				this.#InjectCards(body.data.channels, shelf, configs, options, "tahoma_watchnow");
 			}
 		}
+		const existing = this.#FindSection(shelves, ({ id }) => id === "uts.shlfsect.moretv");
+		let channelsAndApps = existing?.section;
 		const channels = configs.filter(({ brandType }) => brandType);
 		if (channels.length) {
 			if (!channelsAndApps) {
 				_.set(body, "data.canvas.shelves", shelves);
 				channelsAndApps = this.#Localize({ id: "uts.shlfsect.moretv", title: this.#Config.ChannelsAndApps.title, items: [] }, ["title"], options.locale);
-				const door = shelves.find(({ displayType }) => displayType === "doorLockupWithSections");
+				const { state: door } = this.#FindShelves(shelves, ({ displayType }) => displayType === "doorLockupWithSections");
 				if (door) {
 					door.sections ??= [];
 					door.sections.push(channelsAndApps);
@@ -760,20 +754,11 @@ export default class InjectBrand {
 			case undefined:
 				break;
 			default: {
-				let index = shelves.findIndex(({ id }) => id === config.id);
-				let state = shelves[index];
-				switch (index) {
-					case -1:
-						index = shelves.findIndex(({ id }) => id === this.#Config.epicShowcase.id || this.#Config.bricks.some(config => config.id === id));
-						state = shelves[index];
-						break;
-				}
-				switch (index) {
-					case -1:
-						index = shelves.findIndex(({ id }) => id === "uts.col.home-popular-movies");
-						state = undefined;
-						break;
-				}
+				const { index, state } = this.#FindShelves(
+					shelves,
+					({ id }) => id === config.id || id === this.#Config.epicShowcase.id || this.#Config.bricks.some(config => config.id === id),
+					({ id }) => id === "uts.col.home-popular-movies",
+				);
 				switch (index) {
 					case -1:
 						break;
@@ -808,7 +793,7 @@ export default class InjectBrand {
 	 * @returns {Object} 原 body 引用。
 	 */
 	InjectSearchLanding(body, options) {
-		let shelf = body.data?.canvas?.shelves?.find(({ displayType, isGrid }) => displayType === "brick" && isGrid);
+		let { state: shelf } = this.#FindShelves(body.data?.canvas?.shelves ?? [], ({ displayType, isGrid }) => displayType === "brick" && isGrid);
 		const configs = [];
 		for (const config of this.#Config.brands) {
 			switch (config.brandType) {
@@ -984,6 +969,43 @@ export default class InjectBrand {
 			Console.error(`${this.Name}.InjectSearch`, error);
 			return [];
 		}
+	}
+
+	/**
+	 * 查询全部目标 Shelf，并返回首个目标或按优先级回退的锚点位置；锚点只提供位置，不冒充已有目标。
+	 * Find all target shelves and return the first target or a prioritized anchor position without treating an anchor as a target.
+	 * @private
+	 * @param {Object[]} shelves - 需要查找的原数组 / Original array to search.
+	 * @param {(shelf: Object) => boolean} match - 目标匹配条件 / Target predicate.
+	 * @param {...(shelf: Object) => boolean} anchors - 按优先级排列的锚点条件 / Anchor predicates in priority order.
+	 * @returns {{matches: Object[], index: number, state: Object|undefined}} 全部目标、最终索引与首个真实目标；未命中目标时 state 为 undefined / All targets, final index and first actual target; state is undefined when only an anchor is found.
+	 */
+	#FindShelves(shelves, match, ...anchors) {
+		const matches = shelves.filter(match);
+		const state = matches[0];
+		let index = state === undefined ? -1 : shelves.indexOf(state);
+		for (const anchor of anchors) {
+			switch (index) {
+				case -1:
+					index = shelves.findIndex(anchor);
+					break;
+			}
+		}
+		return { matches, index, state };
+	}
+
+	/**
+	 * 查询 doorLockupWithSections 内的目标 Section 及其父 Shelf，复用统一 Shelf 查询并保留两者的所属关系。
+	 * Find a target section inside doorLockupWithSections and its parent shelf through the shared shelf query while preserving their relationship.
+	 * @private
+	 * @param {Object[]} shelves - 需要查找的 Shelf 原数组 / Original shelf array to search.
+	 * @param {(section: Object) => boolean} match - Section 匹配条件 / Section predicate.
+	 * @returns {{shelf: Object, section: Object}|undefined} 首个匹配 Section 及其父 Shelf；未找到时返回 undefined / First matching section and its parent shelf, or undefined when absent.
+	 */
+	#FindSection(shelves, match) {
+		const { state: shelf } = this.#FindShelves(shelves, shelf => shelf.displayType === "doorLockupWithSections" && shelf.sections?.some(match));
+		const section = shelf?.sections.find(match);
+		return section === undefined ? undefined : { shelf, section };
 	}
 
 	/**

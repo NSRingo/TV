@@ -319,24 +319,30 @@ for (const fixture of fixtures.home) {
 	});
 }
 
-test("all legacy home lockups and matching door sections are injected together", async t => {
+test("all legacy home lockups and the actual moretv door are injected together without duplicating the section", async t => {
 	const shelves = [
 		{ displayType: "channelLockup", items: [{ id: "first" }, { id: brandId }] },
 		{ displayType: "brandLockup", items: [] },
-		{ displayType: "doorLockupWithSections", sections: [{ id: "other", items: [{ id: "keep" }] }, { id: "uts.shlfsect.moretv" }] },
+		{ displayType: "doorLockupWithSections", sections: [{ id: "unrelated", items: [{ id: "keep" }] }] },
+		{ id: "uts.col.MyTv", displayType: "doorLockupWithSections", sections: [{ id: "other", items: [{ id: "keep" }] }, { id: "uts.shlfsect.moretv" }] },
+		{ id: "uts.col.Watchlist", items: [] },
 		{ displayType: "channelUpsell", items: [{ id: "upsell" }] },
 	];
 	for (const path of ["/uts/v3/canvases/Roots/watchNow", "/uts/v3/canvases/roots/tahoma_watchnow"]) {
 		const actual = await replay(t, path, { data: { canvas: { shelves } } }, "", ResponseDev, "Brands=Lumen&LogLevel=OFF");
 		const result = actual.data.canvas.shelves;
-		for (const target of [result[0], result[1], result[2].sections[1]]) {
+		for (const target of [result[0], result[1], result[3].sections[1]]) {
 			assert.equal(target.items[0].id, brandId);
 			assert.equal(target.items.filter(({ id }) => id === brandId).length, 1);
 		}
 		assert.deepEqual(result[0].items[1], { id: "first" });
-		assert.deepEqual(result[2].sections[0], shelves[2].sections[0]);
-		assert.deepEqual(result[3], shelves[3]);
+		assert.deepEqual(result[2], shelves[2]);
+		assert.deepEqual(result[3].sections[0], shelves[3].sections[0]);
+		assert.deepEqual(result[4], shelves[4]);
+		assert.deepEqual(result[5], shelves[5]);
+		assert.equal(result.filter(shelf => shelf.sections?.some(({ id }) => id === "uts.shlfsect.moretv")).length, 1);
 		assert.equal(result[0].items[0].images.shelfImage.width, 1280);
+		assert.deepEqual(await replay(t, path, actual, "", ResponseDev, "Brands=Lumen&LogLevel=OFF"), actual);
 	}
 });
 
