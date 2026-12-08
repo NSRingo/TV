@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Console, Storage } from "@nsnanocat/util";
 import { Hono } from "hono/tiny";
-import app from "../src/Hono.js";
 import Adapter from "../src/class/HonoWorkerAdapter.mjs";
+import app from "../src/Hono.js";
 
 Console.logLevel = "OFF";
 
@@ -19,7 +19,7 @@ test("TV routes map Pages, preview, Worker and host-prefixed paths to Apple", ()
 
 test("request conversion preserves text and binary bodies and removes forwarding headers", async () => {
 	const route = new Hono().all("/*", async c => c.json({ request: await Adapter.buildRequest(c.req) }));
-	const result = await route.request("https://worker.test/uts/v3/user/settings?sf=143470&CountryCode.Settings=US", {
+	const result = await route.request("https://worker.test/uts/v3/user/settings?sf=143470&Locale.Default=zh-Hans-US", {
 		method: "POST",
 		body: '{"enabled":true}',
 		headers: { "Content-Type": "application/json", "CF-Ray": "test", Host: "worker.test", $argument: "ThirdParty=true" },

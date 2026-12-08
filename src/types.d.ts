@@ -15,28 +15,169 @@ export interface Settings {
      * @defaultValue true
      */
     isWorkaroundSSLPinning?: boolean;
+    Locale?: {
     /**
-     * 语言
-     *
-     * 选择 UTS 接口返回内容的语言。AUTO 保留 App 生成的语言参数和请求头，跟随 App 语言设置。
-     *
-     * @remarks
-     *
-     * Possible values:
-     * - `'AUTO'` - 自动（跟随 App 语言）
-     * - `'zh-Hans'` - 简体中文
-     * - `'zh-Hant'` - 繁体中文
-     * - `'yue-Hant'` - 粤语（繁体）
-     * - `'en-US'` - 英语（美国）
-     * - `'en-GB'` - 英语（英国）
-     * - `'en-AU'` - 英语（澳大利亚）
-     * - `'en-CA'` - 英语（加拿大）
-     * - `'ja-JP'` - 日语
-     * - `'ko-KR'` - 韩语
-     *
-     * @defaultValue "AUTO"
-     */
-    Locale?: 'AUTO' | 'zh-Hans' | 'zh-Hant' | 'yue-Hant' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'ja-JP' | 'ko-KR';
+         * [地区] 默认 语言与地区
+         *
+         * 选择非品牌及无法识别品牌请求的语言与地区；AUTO 保留原请求。
+         *
+         * @remarks
+         *
+         * Possible values:
+         * - `'AUTO'` - 自动（保留 App 语言与地区）
+         * - `'zh-Hans-CN'` - 简体中文（中国大陆）
+         * - `'zh-Hans-SG'` - 简体中文（新加坡）
+         * - `'zh-Hans-US'` - 简体中文（美国）
+         * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
+         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
+         * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
+         * - `'en-US'` - 英语（美国）
+         * - `'en-GB'` - 英语（英国）
+         * - `'en-AU'` - 英语（澳大利亚）
+         * - `'en-CA'` - 英语（加拿大）
+         * - `'en-IE'` - 英语（爱尔兰）
+         * - `'ja-JP'` - 日语（日本）
+         * - `'ko-KR'` - 韩语（韩国）
+         *
+         * @defaultValue "AUTO"
+         */
+        Default?: 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+    /**
+         * [地区] Apple TV 语言与地区
+         *
+         * 选择此品牌的语言与地区；INHERIT 跟随默认设置，AUTO 保留原请求。
+         *
+         * @remarks
+         *
+         * Possible values:
+         * - `'INHERIT'` - 跟随默认语言与地区
+         * - `'AUTO'` - 自动（保留 App 语言与地区）
+         * - `'zh-Hans-CN'` - 简体中文（中国大陆）
+         * - `'zh-Hans-SG'` - 简体中文（新加坡）
+         * - `'zh-Hans-US'` - 简体中文（美国）
+         * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
+         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
+         * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
+         * - `'en-US'` - 英语（美国）
+         * - `'en-GB'` - 英语（英国）
+         * - `'en-AU'` - 英语（澳大利亚）
+         * - `'en-CA'` - 英语（加拿大）
+         * - `'en-IE'` - 英语（爱尔兰）
+         * - `'ja-JP'` - 日语（日本）
+         * - `'ko-KR'` - 韩语（韩国）
+         *
+         * @defaultValue "zh-Hans-SG"
+         */
+        AppleTV?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+    /**
+         * [地区] F1 语言与地区
+         *
+         * 选择此品牌的语言与地区；INHERIT 跟随默认设置，AUTO 保留原请求。
+         *
+         * @remarks
+         *
+         * Possible values:
+         * - `'INHERIT'` - 跟随默认语言与地区
+         * - `'AUTO'` - 自动（保留 App 语言与地区）
+         * - `'zh-Hans-CN'` - 简体中文（中国大陆）
+         * - `'zh-Hans-SG'` - 简体中文（新加坡）
+         * - `'zh-Hans-US'` - 简体中文（美国）
+         * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
+         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
+         * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
+         * - `'en-US'` - 英语（美国）
+         * - `'en-GB'` - 英语（英国）
+         * - `'en-AU'` - 英语（澳大利亚）
+         * - `'en-CA'` - 英语（加拿大）
+         * - `'en-IE'` - 英语（爱尔兰）
+         * - `'ja-JP'` - 日语（日本）
+         * - `'ko-KR'` - 韩语（韩国）
+         *
+         * @defaultValue "zh-Hans-SG"
+         */
+        F1?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+    /**
+         * [地区] MLS 语言与地区
+         *
+         * 选择此品牌的语言与地区；INHERIT 跟随默认设置，AUTO 保留原请求。
+         *
+         * @remarks
+         *
+         * Possible values:
+         * - `'INHERIT'` - 跟随默认语言与地区
+         * - `'AUTO'` - 自动（保留 App 语言与地区）
+         * - `'zh-Hans-CN'` - 简体中文（中国大陆）
+         * - `'zh-Hans-SG'` - 简体中文（新加坡）
+         * - `'zh-Hans-US'` - 简体中文（美国）
+         * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
+         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
+         * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
+         * - `'en-US'` - 英语（美国）
+         * - `'en-GB'` - 英语（英国）
+         * - `'en-AU'` - 英语（澳大利亚）
+         * - `'en-CA'` - 英语（加拿大）
+         * - `'en-IE'` - 英语（爱尔兰）
+         * - `'ja-JP'` - 日语（日本）
+         * - `'ko-KR'` - 韩语（韩国）
+         *
+         * @defaultValue "zh-Hans-SG"
+         */
+        MLS?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+    /**
+         * [地区] MLB 语言与地区
+         *
+         * 选择此品牌的语言与地区；INHERIT 跟随默认设置，AUTO 保留原请求。
+         *
+         * @remarks
+         *
+         * Possible values:
+         * - `'INHERIT'` - 跟随默认语言与地区
+         * - `'AUTO'` - 自动（保留 App 语言与地区）
+         * - `'zh-Hans-CN'` - 简体中文（中国大陆）
+         * - `'zh-Hans-SG'` - 简体中文（新加坡）
+         * - `'zh-Hans-US'` - 简体中文（美国）
+         * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
+         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
+         * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
+         * - `'en-US'` - 英语（美国）
+         * - `'en-GB'` - 英语（英国）
+         * - `'en-AU'` - 英语（澳大利亚）
+         * - `'en-CA'` - 英语（加拿大）
+         * - `'en-IE'` - 英语（爱尔兰）
+         * - `'ja-JP'` - 日语（日本）
+         * - `'ko-KR'` - 韩语（韩国）
+         *
+         * @defaultValue "en-US"
+         */
+        MLB?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+    /**
+         * [地区] Netflix 语言与地区
+         *
+         * 选择此品牌的语言与地区；INHERIT 跟随默认设置，AUTO 保留原请求。
+         *
+         * @remarks
+         *
+         * Possible values:
+         * - `'INHERIT'` - 跟随默认语言与地区
+         * - `'AUTO'` - 自动（保留 App 语言与地区）
+         * - `'zh-Hans-CN'` - 简体中文（中国大陆）
+         * - `'zh-Hans-SG'` - 简体中文（新加坡）
+         * - `'zh-Hans-US'` - 简体中文（美国）
+         * - `'zh-Hant-TW'` - 繁体中文（中国台湾）
+         * - `'zh-Hant-HK'` - 繁体中文（中国香港）
+         * - `'yue-Hant-HK'` - 粤语繁体（中国香港）
+         * - `'en-US'` - 英语（美国）
+         * - `'en-GB'` - 英语（英国）
+         * - `'en-AU'` - 英语（澳大利亚）
+         * - `'en-CA'` - 英语（加拿大）
+         * - `'en-IE'` - 英语（爱尔兰）
+         * - `'ja-JP'` - 日语（日本）
+         * - `'ko-KR'` - 韩语（韩国）
+         *
+         * @defaultValue "en-US"
+         */
+        Netflix?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'zh-Hant-HK' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
+};
     /**
      * 启用的品牌
      *
@@ -46,7 +187,7 @@ export interface Settings {
      *
      * Possible values:
      * - `'F1'` - F1（一级方程式赛车）
-     * - `'MLS'` - MLS
+     * - `'MLS'` - MLS（Major League Soccer）
      * - `'MLB'` - MLB（Friday Night Baseball）
      * - `'Lumen'` - Lumen
      * - `'Netflix'` - Netflix
@@ -62,352 +203,6 @@ export interface Settings {
      * @defaultValue ""
      */
     LumenKey?: string;
-    CountryCode?: {
-    /**
-         * [配置文件] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        Configs?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [用户设置] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        Settings?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [内容详情地区优先级] 国家或地区代码
-         *
-         * 按优先顺序填写地区代码，以逗号分隔，默认 SG,TW。
-         *
-         * @defaultValue ["SG","TW"]
-         */
-        View?: any[];
-    /**
-         * [主页] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        WatchNow?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [频道与 App] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        Channels?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [Netflix] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "US"
-         */
-        Netflix?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [Apple TV+] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        Originals?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [体育节目] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "US"
-         */
-        Sports?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [儿童] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "US"
-         */
-        Kids?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [商店] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        Store?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [电影] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        Movies?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [电视节目] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        TV?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [人物] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "SG"
-         */
-        Persons?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [搜索] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        Search?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-    /**
-         * [其他] 国家或地区代码
-         *
-         * 选择此分类请求使用的国家或地区；AUTO 保留原值。
-         *
-         * @remarks
-         *
-         * Possible values:
-         * - `'AUTO'` - 自动（保留原请求地区）
-         * - `'CN'` - 中国大陆
-         * - `'HK'` - 中国香港
-         * - `'TW'` - 中国台湾
-         * - `'SG'` - 新加坡
-         * - `'US'` - 美国
-         * - `'JP'` - 日本
-         * - `'AU'` - 澳大利亚
-         * - `'GB'` - 英国
-         * - `'KR'` - 韩国
-         * - `'CA'` - 加拿大
-         * - `'IE'` - 爱尔兰
-         *
-         * @defaultValue "AUTO"
-         */
-        Others?: 'AUTO' | 'CN' | 'HK' | 'TW' | 'SG' | 'US' | 'JP' | 'AU' | 'GB' | 'KR' | 'CA' | 'IE';
-};
     /**
      * [储存] 配置类型
      *

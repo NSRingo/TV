@@ -1,22 +1,25 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { Console, Storage, qs } from "@nsnanocat/util";
+import { Console, qs, Storage } from "@nsnanocat/util";
 import database from "../src/function/database.mjs";
 import setENV from "../src/function/setENV.mjs";
-import { Request } from "./host.mjs";
-import { RequestDev } from "./host.mjs";
-import { Response } from "./host.mjs";
-import { ResponseDev } from "./host.mjs";
-import { ResponseLumen } from "./host.mjs";
+import { Request, RequestDev, Response, ResponseDev, ResponseLumen } from "./host.mjs";
 
 const baseline = JSON.parse(readFileSync(new URL("fixtures/runtime-baseline.json", import.meta.url)));
 Console.logLevel = "OFF";
 
-for (const [variant, processRequest] of [["release", Request], ["dev", RequestDev]]) {
+for (const [variant, processRequest] of [
+	["release", Request],
+	["dev", RequestDev],
+]) {
 	test(`${variant}: UTS requests remove conditional ETag headers without changing the request body`, async t => {
 		t.mock.method(Storage, "getItem", () => ({}));
-		for (const [method, path] of [["GET", "/uts/v3/canvases/Roots/tahoma_watchnow"], ["GET", "/uts/v3/user/settings"], ["POST", "/uts/v3/configurations"]]) {
+		for (const [method, path] of [
+			["GET", "/uts/v3/canvases/Roots/tahoma_watchnow"],
+			["GET", "/uts/v3/user/settings"],
+			["POST", "/uts/v3/configurations"],
+		]) {
 			for (const header of ["If-None-Match", "if-none-match"]) {
 				const request = { method, url: `https://uts-api.itunes.apple.com${path}?caller=wlk&pfm=atv&sf=143470&v=101`, headers: { "Content-Type": "application/json", "Accept-Language": "zh-Hant", [header]: "cached-uts-response" }, ...(method === "POST" ? { body: '{"featureFlags":{}}' } : {}), $argument: "LogLevel=OFF" };
 				const originalBody = request.body;
@@ -43,11 +46,15 @@ for (const fixture of baseline.cases) {
 		let actual;
 		let expected = structuredClone(fixture.expected);
 		if (fixture.phase === "request") {
-			// 旧基线的 locale 覆盖已移除；其余路由、请求头和正文继续与基线对照。
-			// Locale overrides from the historical baseline are retired; compare the remaining routing, headers and body.
-			const locale = new URL(fixture.request.url).searchParams.get("locale");
-			if (locale === null) delete expected.query.locale;
-			else expected.query.locale = locale;
+			// 旧基线的语言和地区覆盖已移除；其余平台路由继续与基线对照。
+			// Historical locale and region overrides are retired; compare the remaining platform routing.
+			const original = new URL(fixture.request.url);
+			for (const key of ["locale", "sf", "sfh", "region", "country"]) {
+				if (original.searchParams.has(key)) expected.query[key] = original.searchParams.get(key);
+				else delete expected.query[key];
+			}
+			for (const key of Object.keys(expected.headers ?? {})) if (key.toLowerCase() === "x-apple-store-front") expected.headers[key] = fixture.request.headers[key];
+			if (fixture.request.body !== undefined) expected.body = fixture.request.body;
 			const result = await (fixture.variant === "dev" ? RequestDev : Request)(request);
 			assert.equal(result.$response, undefined);
 			const url = new URL(result.$request.url);
@@ -82,23 +89,23 @@ for (const [variant, processResponse, origin, path, body, brandId] of [
 }
 
 test("Storage precedence merges nested settings and preserves database defaults", t => {
-	t.mock.method(Storage, "getItem", () => ({ TV: { Settings: { ThirdParty: false, CountryCode: { Sports: "TW" } } } }));
+	t.mock.method(Storage, "getItem", () => ({ TV: { Settings: { ThirdParty: false, Locale: { F1: "zh-Hant-TW" } } } }));
 	const original = JSON.stringify(database);
-	globalThis.$argument = qs.parse("ThirdParty=true&CountryCode.Sports=JP&LogLevel=OFF");
+	globalThis.$argument = qs.parse("ThirdParty=true&Locale.F1=zh-Hans-US&LogLevel=OFF");
 	const persistent = setENV("iRingo", "TV", database).Settings;
 	assert.equal(persistent.ThirdParty, false);
 	assert.equal(persistent.Storage, "PersistentStore");
-	assert.equal(persistent.CountryCode.Sports, "TW");
-	assert.equal(persistent.CountryCode.Kids, "US");
-	globalThis.$argument = qs.parse("Storage=Argument&ThirdParty=true&CountryCode.Sports=JP&LogLevel=OFF");
+	assert.equal(persistent.Locale.F1, "zh-Hant-TW");
+	assert.equal(persistent.Locale.MLS, "zh-Hans-SG");
+	globalThis.$argument = qs.parse("Storage=Argument&ThirdParty=true&Locale.F1=zh-Hans-US&LogLevel=OFF");
 	const argument = setENV("iRingo", "TV", database).Settings;
 	assert.equal(argument.ThirdParty, true);
-	assert.equal(argument.CountryCode.Sports, "JP");
-	globalThis.$argument = qs.parse("Storage=database&ThirdParty=true&CountryCode.Sports=JP");
+	assert.equal(argument.Locale.F1, "zh-Hans-US");
+	globalThis.$argument = qs.parse("Storage=database&ThirdParty=true&Locale.F1=zh-Hans-US");
 	const defaults = setENV("iRingo", "TV", database).Settings;
 	assert.equal(defaults.ThirdParty, false);
 	assert.equal(defaults.Storage, "PersistentStore");
-	assert.equal(defaults.CountryCode.Sports, "US");
+	assert.equal(defaults.Locale.F1, "zh-Hans-SG");
 	assert.equal(JSON.stringify(database), original);
 });
 
@@ -145,19 +152,18 @@ test("empty BoxJs and argument arrays disable brand injection with normal Storag
 
 test("successive settings do not leak to subsequent calls", t => {
 	t.mock.method(Storage, "getItem", () => ({}));
-	globalThis.$argument = qs.parse("Brands=MLB&CountryCode.View=JP,SG&LogLevel=OFF");
+	globalThis.$argument = qs.parse("Brands=MLB&Locale.F1=zh-Hans-US&LogLevel=OFF");
 	const first = setENV("iRingo", "TV", database).Settings;
 	assert.deepEqual(first.Brands, ["edt.item.62327df1-6874-470e-98b2-a5bbeac509a2"]);
-	assert.deepEqual(first.CountryCode.View, ["JP", "SG"]);
-	first.CountryCode.Sports = "JP";
+	assert.equal(first.Locale.F1, "zh-Hans-US");
+	first.Locale.F1 = "zh-Hant-HK";
 	globalThis.$argument = qs.parse({ LogLevel: "OFF" });
 	const second = setENV("iRingo", "TV", database).Settings;
 	assert.deepEqual(
 		second.Brands,
 		database.TV.Settings.Brands.flatMap(brand => database.TV.Configs.Brand[brand]),
 	);
-	assert.deepEqual(second.CountryCode.View, ["SG", "TW"]);
-	assert.equal(second.CountryCode.Sports, "US");
+	assert.equal(second.Locale.F1, "zh-Hans-SG");
 });
 
 test("LumenKey follows normal settings precedence", t => {

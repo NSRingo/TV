@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { ArgumentsBuilder } from "@nsnanocat/arguments-builder";
-import full, { args, argsFull } from "../arguments-builder.full.config.ts";
 import dev from "../arguments-builder.dev.config.ts";
+import full, { args, argsFull } from "../arguments-builder.full.config.ts";
 import release from "../arguments-builder.release.config.ts";
 import rewrite from "../arguments-builder.rewrite.config.ts";
 import database from "../src/function/database.mjs";
@@ -11,41 +11,58 @@ import database from "../src/function/database.mjs";
 test("release stays compact while main and dev expose their respective database settings", () => {
 	assert.deepEqual(
 		args.map(arg => arg.key),
-		["ThirdParty", "isWorkaroundSSLPinning", "Locale", "LumenKey", "Storage", "LogLevel"],
+		["ThirdParty", "isWorkaroundSSLPinning", "Locale.Default", "LumenKey", "Storage", "LogLevel"],
 	);
 	assert.deepEqual(release.args, args);
 	assert.deepEqual(full.args, argsFull);
 	for (const argumentsList of [full.args, dev.args]) assert.deepEqual(argumentsList.find(arg => arg.key === "Brands").defaultValue, database.TV.Settings.Brands);
-	for (const [key, value] of Object.entries(database.TV.Settings.CountryCode)) {
-		const expected = key === "View" ? value.join(",") : value;
-		assert.deepEqual(dev.args.find(arg => arg.key === `CountryCode.${key}`).defaultValue, expected);
-		if (key !== "Netflix") assert.deepEqual(full.args.find(arg => arg.key === `CountryCode.${key}`).defaultValue, expected);
+	for (const [key, value] of Object.entries(database.TV.Settings.Locale)) {
+		if (key !== "Netflix") assert.equal(full.args.find(arg => arg.key === `Locale.${key}`).defaultValue, value);
+		assert.equal(dev.args.find(arg => arg.key === `Locale.${key}`).defaultValue, value);
 	}
 	assert.equal(database.Default.Settings.Storage, "PersistentStore");
 	for (const config of [release, full, dev]) assert.equal(config.args.find(arg => arg.key === "Storage").defaultValue, database.Default.Settings.Storage);
 });
 
-test("language defaults to AUTO across release, full, dev and BoxJs settings", () => {
-	assert.equal(database.TV.Settings.Locale, "AUTO");
+test("Default remains AUTO and Brand options inherit the shared preset map", () => {
+	assert.equal(database.TV.Settings.Locale.Default, "AUTO");
 	for (const config of [release, full, dev]) {
-		const locale = config.args.find(({ key }) => key === "Locale");
+		const locale = config.args.find(({ key }) => key === "Locale.Default");
 		assert.equal(locale.defaultValue, "AUTO");
+		assert.equal(locale.name, "[地区] 默认 语言与地区");
 		assert.equal(locale.options[0].key, "AUTO");
 	}
+	for (const [key, name] of [
+		["AppleTV", "Apple TV"],
+		["F1", "F1"],
+		["MLS", "MLS"],
+		["MLB", "MLB"],
+	]) {
+		const locale = full.args.find(arg => arg.key === `Locale.${key}`);
+		assert.equal(locale.name, `[地区] ${name} 语言与地区`);
+		assert.equal(locale.options[0].key, "INHERIT");
+		assert.equal(locale.defaultValue, database.TV.Settings.Locale[key]);
+	}
 	const settings = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings");
-	assert.equal(settings.find(({ id }) => id === "@iRingo.TV.Settings.Locale").val, "AUTO");
+	assert.equal(settings.find(({ id }) => id === "@iRingo.TV.Settings.Locale.Default").val, "AUTO");
 });
 
-test("only dev exposes the Netflix country setting with US as its default", () => {
-	const argument = dev.args.find(({ key }) => key === "CountryCode.Netflix");
-	assert.equal(argument.name, "[Netflix] 国家或地区代码");
-	assert.equal(argument.defaultValue, "US");
-	assert.equal(argument.options[0].key, "AUTO");
-	assert.equal(argsFull.some(({ key }) => key === "CountryCode.Netflix"), false);
-	const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings").find(({ id }) => id === "@iRingo.TV.Settings.CountryCode.Netflix");
-	assert.equal(setting.val, "US");
+test("only dev exposes the Netflix locale preset with en-US as its default", () => {
+	const argument = dev.args.find(({ key }) => key === "Locale.Netflix");
+	assert.equal(argument.name, "[地区] Netflix 语言与地区");
+	assert.equal(argument.defaultValue, "en-US");
+	assert.equal(argument.options[0].key, "INHERIT");
+	assert.equal(
+		argsFull.some(({ key }) => key === "Locale.Netflix"),
+		false,
+	);
+	const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings").find(({ id }) => id === "@iRingo.TV.Settings.Locale.Netflix");
+	assert.equal(setting.val, "en-US");
 	assert.equal(setting.type, "selects");
-	assert.equal(new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings").some(({ id }) => id === "@iRingo.TV.Settings.CountryCode.Netflix"), false);
+	assert.equal(
+		new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings").some(({ id }) => id === "@iRingo.TV.Settings.Locale.Netflix"),
+		false,
+	);
 });
 
 test("Lumen search authentication is optional and exposed across all settings", () => {
@@ -68,12 +85,23 @@ test("main BoxJs keys and defaults are generated from the main parameter set", (
 		true,
 	);
 	assert.deepEqual(settings.find(item => item.id.endsWith(".Brands")).val, database.TV.Settings.Brands);
-	assert.deepEqual(settings.find(item => item.id.endsWith(".CountryCode.View")).val, "SG,TW");
+	assert.equal(settings.find(item => item.id.endsWith(".Locale.F1")).val, "zh-Hans-SG");
+	assert.equal(
+		settings.some(item => item.id.includes("CountryCode")),
+		false,
+	);
+	assert.equal(
+		settings.some(item => item.id.endsWith(".Locale.Lumen")),
+		false,
+	);
 });
 
 test("argument-only Storage stays out of dev BoxJs", () => {
 	const devSettings = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings");
-	assert.equal(devSettings.some(item => item.id.endsWith(".Storage")), false);
+	assert.equal(
+		devSettings.some(item => item.id.endsWith(".Storage")),
+		false,
+	);
 });
 
 test("dev offers Netflix while main keeps the other brand choices and both retire Tabs", () => {

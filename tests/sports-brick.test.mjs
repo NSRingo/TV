@@ -4,14 +4,13 @@ import test from "node:test";
 import { Console, Storage } from "@nsnanocat/util";
 import InjectBrand from "../src/class/InjectBrand.mjs";
 import database from "../src/function/database.mjs";
-import { Response } from "./host.mjs";
-import { ResponseDev } from "./host.mjs";
+import { Response, ResponseDev } from "./host.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("fixtures/us-f1-home.json", import.meta.url)));
 const official = fixture.body.data.canvas.shelves[0];
 const ids = official.items.map(({ id }) => id);
 const anchorId = "uts.col.home-popular-movies";
-const options = { pfm: "iphone", region: "us", settings: { ...database.TV.Settings, Brands: ids } };
+const options = { pfm: "iphone", region: "us", settings: { ...database.TV.Settings, Brands: ids }, configs: database.TV.Configs };
 Console.logLevel = "OFF";
 
 test("sports brick preserves existing row, cards, unknown entries and brand state by reference", () => {
@@ -42,7 +41,8 @@ for (const missing of ids) {
 		const kept = [...shelf.items];
 		const channels = {};
 		new InjectBrand(options).InjectBrick([shelf], channels, options);
-		assert.deepEqual(shelf.items, official.items);
+		const expected = official.items.map(item => (item.id === missing && ["tvs.sbd.241000", "tvs.sbd.7000"].includes(item.id) ? { ...item, url: item.url.replace("/us/", "/sg/") } : item));
+		assert.deepEqual(shelf.items, expected);
 		for (const item of kept)
 			assert.equal(
 				shelf.items.find(({ id }) => id === item.id),
@@ -78,7 +78,10 @@ for (const id of ids) {
 		assert.equal(shelves.length, 2);
 		assert.equal(shelves[0].id, official.id);
 		assert.equal(shelves[1].id, anchorId);
-		assert.deepEqual(shelves[0].items.map(({ id }) => id), [id]);
+		assert.deepEqual(
+			shelves[0].items.map(({ id }) => id),
+			[id],
+		);
 		if (id === ids[2]) assert.deepEqual(channels, {});
 		else assert.equal(channels[id].id, id);
 	});
@@ -94,15 +97,15 @@ test("sports selection without a sports row or popular-movies anchor leaves shel
 	}
 });
 
-test("new sports links share Sports for F1 and MLB, preserve MLS settings and support AUTO", () => {
-	for (const [sports, originals, regions] of [
-		["JP", "GB", ["jp", "gb", "jp"]],
-		["AUTO", "AUTO", ["tw", "tw", "tw"]],
+test("new sports links use each Brand preset and support AUTO", () => {
+	for (const [f1, mls, mlb, regions] of [
+		["zh-Hans-US", "zh-Hant-HK", "en-GB", ["us", "hk", "gb"]],
+		["AUTO", "AUTO", "AUTO", ["tw", "tw", "tw"]],
 	]) {
 		const shelves = [{ id: anchorId, items: [] }];
 		const channels = {};
-		const settings = { ...options.settings, CountryCode: { ...database.TV.Settings.CountryCode, Sports: sports, Originals: originals } };
-		new InjectBrand(options).InjectBrick(shelves, channels, { pfm: options.pfm, region: "tw", settings });
+		const settings = { ...options.settings, Locale: { Default: "AUTO", F1: f1, MLS: mls, MLB: mlb } };
+		new InjectBrand(options).InjectBrick(shelves, channels, { pfm: options.pfm, region: "tw", settings, configs: options.configs });
 		for (const [index, item] of shelves[0].items.entries()) {
 			assert.equal(new URL(item.url).pathname.split("/")[1], regions[index]);
 			assert.equal(new URL(item.url).searchParams.get("ctx_proot"), "tahoma_watchnow");
@@ -123,7 +126,8 @@ test("one injector keeps the official template independent across responses", ()
 	const second = [{ id: anchorId, items: [] }];
 	const channels = {};
 	injector.InjectBrick(second, channels, options);
-	assert.deepEqual(second[0], official);
+	const expected = { ...official, items: official.items.map(item => (["tvs.sbd.241000", "tvs.sbd.7000"].includes(item.id) ? { ...item, url: item.url.replace("/us/", "/sg/") } : item)) };
+	assert.deepEqual(second[0], expected);
 	const once = structuredClone(second);
 	injector.InjectBrick(second, channels, options);
 	assert.deepEqual(second, once);
@@ -135,11 +139,14 @@ for (const [variant, processResponse] of [
 ]) {
 	test(`${variant}: MLB selects the MLB Room without adding F1 or MLS brands`, async t => {
 		t.mock.method(Storage, "getItem", () => ({}));
-		const request = { url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Roots/tahoma_watchnow?sf=143470&pfm=atv&v=101", headers: {}, $argument: "Brands=MLB&CountryCode.Sports=JP&LogLevel=OFF" };
+		const request = { url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Roots/tahoma_watchnow?sf=143470&pfm=atv&v=101", headers: {}, $argument: "Brands=MLB&Locale.MLB=ja-JP&LogLevel=OFF" };
 		const body = { data: { canvas: { shelves: [{ id: anchorId, items: [] }] } } };
 		const response = await processResponse(request, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 		const actual = JSON.parse(response.body);
-		assert.deepEqual(actual.data.canvas.shelves[0].items.map(({ id }) => id), [ids[2]]);
+		assert.deepEqual(
+			actual.data.canvas.shelves[0].items.map(({ id }) => id),
+			[ids[2]],
+		);
 		assert.equal(actual.data.canvas.shelves[0].items[0].type, "Room");
 		assert.match(actual.data.canvas.shelves[0].items[0].url, /^https:\/\/tv.apple.com\/jp\/room\//);
 		assert.equal(actual.data.channels, undefined);

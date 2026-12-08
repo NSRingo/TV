@@ -1,4 +1,4 @@
-import { Console, fetch, Lodash as _ } from "@nsnanocat/util";
+import { Lodash as _, Console } from "@nsnanocat/util";
 import InjectBrand from "../class/InjectBrand.mjs";
 import database from "../function/database.mjs";
 import setENV from "../function/setENV.mjs";
@@ -67,9 +67,9 @@ export async function Response($request, $response) {
 							.find(([, sf]) => sf === StoreFront)?.[0]
 							.toLowerCase() ?? "us";
 					const headers = Object.fromEntries(Object.entries($request.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
-					const Locale = Settings.Locale !== "AUTO" ? Settings.Locale : url.searchParams.get("locale") || headers["x-apple-i-locale"] || headers["accept-language"]?.split(",")[0].split(";")[0] || "en";
+					const Locale = url.searchParams.get("locale") || headers["x-apple-i-locale"] || headers["accept-language"]?.split(",")[0].split(";")[0] || "en";
 					/** @type {import('../class/InjectBrand.mjs').BrandContext} */
-					const brandContext = { pfm: Platform, region: Region, locale: Locale, settings: Settings };
+					const brandContext = { pfm: Platform, region: Region, locale: Locale, settings: Settings, configs: Configs };
 					const injectBrand = new InjectBrand(brandContext);
 					// 路径判断
 					switch (url.pathname) {
@@ -216,12 +216,6 @@ export async function Response($request, $response) {
 									}
 									break;
 							}
-							//if (url.pathname.includes("/uts/v3/canvases/Channels/")) $response.body = await getData("View", Settings, Configs);
-							//else if (url.pathname.includes("/uts/v2/brands/")) $response.body = await getData("View", Settings, Configs);
-							//else if (url.pathname.includes("/uts/v3/movies/")) $response.body = await getData("View", Settings, Configs);
-							//else if (url.pathname.includes("/uts/v3/shows/")) $response.body = await getData("View", Settings, Configs);
-							//else if (url.pathname.includes("/uts/v3/shelves/")) $response.body = await getData("View", Settings, Configs);
-							//else if (url.pathname.includes("/uts/v3/playables/")) $response.body = await getData("View", Settings, Configs);
 							break;
 					}
 					break;
@@ -237,7 +231,6 @@ export async function Response($request, $response) {
 							//body.channels.storeFront = "TAIWAN";
 							break;
 						default:
-							//if (url.pathname.includes("v3/register/")) Type = "Sports";
 							break;
 					}
 					break;
@@ -354,32 +347,5 @@ export async function Response($request, $response) {
 			return asset;
 		}
 		*/
-	}
-
-	async function getData(type, settings, database) {
-		Console.log("☑️ Get View Data");
-		const CCs = [settings.CountryCode[type], "US", "GB"].flat(Number.POSITIVE_INFINITY);
-		Console.debug(`CCs=${CCs}`);
-		//查询是否有符合语言的字幕
-		let data = [];
-		for await (const CC of CCs) {
-			const request = {
-				url: $request.url,
-				headers: $request.headers,
-			};
-			request.url = new URL(request.url);
-			request.url.searchParams.set("sf", database.Storefront[CC]);
-			Console.debug(`sf=${request.url.searchParams.get("sf")}`);
-			Console.debug(`locale=${request.url.searchParams.get("locale")}`);
-			request.url = request.url.toString();
-			Console.debug(`request.url=${request.url}`);
-			request.headers["X-Surge-Skip-Scripting"] = "true";
-			data = await fetch(request).then(data => data);
-			Console.debug(`data=${JSON.stringify(data)}`);
-			if (data.statusCode === 200 || data.status === 200) break;
-		}
-		Console.debug(`datas: ${JSON.stringify(data.body)}`);
-		Console.log("✅ Get EXT-X-MEDIA Data");
-		return data.body;
 	}
 }

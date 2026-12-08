@@ -2,10 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Console, Storage } from "@nsnanocat/util";
-import { Request } from "./host.mjs";
-import { RequestDev } from "./host.mjs";
-import { Response } from "./host.mjs";
-import { ResponseDev } from "./host.mjs";
+import { Request, RequestDev, Response, ResponseDev } from "./host.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("fixtures/us-tabs.json", import.meta.url)));
 Console.logLevel = "OFF";
@@ -125,7 +122,7 @@ for (const [variant, processResponse, processRequest] of [
 	}
 
 	for (const path of ["/uts/v3/canvases/Channels/tvs.sbd.241000", "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.241000", "/uts/v3/shelves/edt.col.f1?ctx_brand=tvs.sbd.241000"]) {
-		test(`${variant}: F1 preserves client language when selecting the US storefront for ${path}`, async t => {
+		test(`${variant}: F1 AUTO preserves client language and storefront for ${path}`, async t => {
 			t.mock.method(Storage, "getItem", () => ({}));
 			for (const [locale, headers, expected] of [
 				["zh-Hans", { "X-Apple-I-Locale": "en_US" }, "zh-Hans"],
@@ -141,20 +138,20 @@ for (const [variant, processResponse, processRequest] of [
 				const url = new URL(path, "https://uts-api.itunes.apple.com");
 				url.searchParams.set("sf", "143470");
 				if (locale) url.searchParams.set("locale", locale);
-				const { $request } = await processRequest({ url: url.toString(), headers: structuredClone(headers), $argument: "LogLevel=OFF" });
-				assert.equal(new URL($request.url).searchParams.get("sf"), "143441");
+				const { $request } = await processRequest({ url: url.toString(), headers: structuredClone(headers), $argument: "Locale.F1=AUTO&LogLevel=OFF" });
+				assert.equal(new URL($request.url).searchParams.get("sf"), "143470");
 				assert.equal(new URL($request.url).searchParams.get("locale"), expected);
 				assert.deepEqual($request.headers, headers);
 			}
 		});
 
-		test(`${variant}: Formula 1 follows the Sports region for ${path}`, async t => {
+		test(`${variant}: Formula 1 follows its Locale preset for ${path}`, async t => {
 			t.mock.method(Storage, "getItem", () => ({}));
 			for (const [argument, storefront] of [
-				["", "143441"],
-				["CountryCode.Sports=TW", "143470"],
-				["CountryCode.Sports=AUTO", "143465"],
-				["CountryCode.Grevy=TW&CountryCode.Sports=JP", "143462"],
+				["", "143464"],
+				["Locale.F1=zh-Hant-TW", "143470"],
+				["Locale.F1=AUTO", "143465"],
+				["Locale.F1=ja-JP", "143462"],
 			]) {
 				const url = new URL(path, "https://uts-api.itunes.apple.com");
 				url.searchParams.set("sf", "143465");

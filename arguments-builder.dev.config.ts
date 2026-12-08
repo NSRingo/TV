@@ -1,6 +1,6 @@
 import { type ArgumentItem, defineConfig } from "@nsnanocat/arguments-builder";
+import { locales, logLevel, lumenKey, publicArgs, storage } from "./arguments-builder.full.config.ts";
 import database from "./src/function/database.mjs";
-import { countries, countryOptions, locale, logLevel, lumenKey, publicArgs, storage } from "./arguments-builder.full.config.ts";
 
 const devBrands: ArgumentItem = {
 	key: "Brands",
@@ -18,16 +18,7 @@ const devBrands: ArgumentItem = {
 	description: "选择要注入的品牌，多个值以逗号分隔；自动选择注入位置，保留原站已有导航与卡片。",
 };
 
-const netflixCountry: ArgumentItem = {
-	key: "CountryCode.Netflix",
-	name: "[Netflix] 国家或地区代码",
-	type: "string",
-	defaultValue: database.TV.Settings.CountryCode.Netflix,
-	options: countryOptions,
-	description: "选择此分类请求使用的国家或地区；AUTO 保留原值。",
-};
-
-const devArgs: ArgumentItem[] = [...publicArgs, locale, devBrands, lumenKey, ...countries, netflixCountry, storage, logLevel];
+const devArgs: ArgumentItem[] = [...publicArgs, ...locales, devBrands, lumenKey, storage, logLevel];
 
 export default defineConfig({
 	output: {

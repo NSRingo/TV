@@ -4,7 +4,7 @@ import test from "node:test";
 import { Console, Storage } from "@nsnanocat/util";
 import InjectBrand from "../src/class/InjectBrand.mjs";
 import database from "../src/function/database.mjs";
-import { Response, ResponseDev } from "./host.mjs";
+import { Request, RequestDev, Response, ResponseDev } from "./host.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("fixtures/brand-localization.json", import.meta.url)));
 const sports = JSON.parse(readFileSync(new URL("fixtures/us-f1-home.json", import.meta.url)));
@@ -22,7 +22,7 @@ const sportsTitles = {
 Console.logLevel = "OFF";
 
 test("build uses the resolved method locale without reapplying constructor or language settings", () => {
-	const options = { ...context, locale: "en-US", settings: { ...settings, Locale: "zh-Hans" } };
+	const options = { ...context, locale: "en-US", settings: { ...settings, Locale: { ...database.TV.Settings.Locale, Default: "zh-Hans-SG" } } };
 	const tabs = [];
 	new InjectBrand({ ...options, locale: "zh-Hans" }).InjectUTSConfigurationTabs(tabs, options);
 	const expected = fixture.samples.find(({ locale }) => locale === options.locale);
@@ -139,7 +139,7 @@ test("editing one response's channel group does not affect another response", ()
 
 for (const [locale, headers, configuredLocale, expectedLocale] of [
 	["zh-Hans", { "X-Apple-I-Locale": "en_US" }, "AUTO", "zh-Hans"],
-	["en-US", { "X-Apple-I-Locale": "zh_Hans" }, "zh-Hant", "zh-Hant"],
+	["en-US", { "X-Apple-I-Locale": "zh_Hans" }, "zh-Hant-TW", "zh-Hant"],
 	[undefined, { "x-apple-i-locale": "zh_Hans_TW", "Accept-Language": "en-US" }, "AUTO", "zh-Hans"],
 	[undefined, { "X-Apple-I-Locale": "zh-Hant_TW" }, "AUTO", "zh-Hant"],
 	[undefined, { "accept-language": "yue-Hant-HK,zh-Hant;q=0.9" }, "AUTO", "yue-Hant"],
@@ -148,22 +148,23 @@ for (const [locale, headers, configuredLocale, expectedLocale] of [
 	["fr-FR", {}, "AUTO", "en-US"],
 	[undefined, {}, "AUTO", "en-US"],
 ]) {
-	for (const [variant, processResponse] of [
-		["release", Response],
-		["dev", ResponseDev],
+	for (const [variant, processResponse, processRequest] of [
+		["release", Response, Request],
+		["dev", ResponseDev, RequestDev],
 	]) {
 		test(`${variant}: ${JSON.stringify({ locale, headers, configuredLocale })} selects ${expectedLocale} independently of region`, async t => {
 			t.mock.method(Storage, "getItem", () => ({}));
 			const url = new URL("https://uts-api.itunes.apple.com/uts/v3/configurations?sf=143470&pfm=ipad");
 			if (locale) url.searchParams.set("locale", locale);
-			const request = { url: url.toString(), headers, $argument: `Locale=${configuredLocale}&LogLevel=OFF` };
-			const before = structuredClone(request);
-			const response = await processResponse(request, { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { applicationProps: { tabs: [] } } }) });
+			const request = { url: url.toString(), headers, $argument: `Locale.Default=${configuredLocale}&LogLevel=OFF` };
+			const { $request } = await processRequest(request);
+			const before = structuredClone($request);
+			const response = await processResponse($request, { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { applicationProps: { tabs: [] } } }) });
 			const tabs = JSON.parse(response.body).data.applicationProps.tabs;
 			const expected = fixture.samples.find(({ locale }) => locale === expectedLocale);
 			assert.equal(tabs.find(({ type }) => type === "Grevy").title, expected.configuration.tabs.find(({ target }) => target?.id === f1Id).title);
 			assert.equal(tabs.find(({ type }) => type === "ChannelsAndApps").title, expected.channelsAndApps.title);
-			assert.deepEqual(request, before);
+			assert.deepEqual($request, before);
 		});
 	}
 }

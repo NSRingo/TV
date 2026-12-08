@@ -1,4 +1,4 @@
-import { Console, Lodash as _ } from "@nsnanocat/util";
+import { Lodash as _, Console } from "@nsnanocat/util";
 import InjectBrand from "../class/InjectBrand.mjs";
 import database from "../function/database.mjs";
 import setENV from "../function/setENV.mjs";
@@ -55,9 +55,9 @@ export async function Response($request, $response) {
 							.find(([, sf]) => sf === StoreFront)?.[0]
 							.toLowerCase() ?? "us";
 					const headers = Object.fromEntries(Object.entries($request.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
-					const Locale = Settings.Locale !== "AUTO" ? Settings.Locale : url.searchParams.get("locale") || headers["x-apple-i-locale"] || headers["accept-language"]?.split(",")[0].split(";")[0] || "en";
+					const Locale = url.searchParams.get("locale") || headers["x-apple-i-locale"] || headers["accept-language"]?.split(",")[0].split(";")[0] || "en";
 					/** @type {import('../class/InjectBrand.mjs').BrandContext} */
-					const brandContext = { pfm: Platform, region: Region, locale: Locale, settings: Settings };
+					const brandContext = { pfm: Platform, region: Region, locale: Locale, settings: Settings, configs: Configs };
 					const injectBrand = new InjectBrand(brandContext);
 					// 路径判断
 					switch (url.pathname) {

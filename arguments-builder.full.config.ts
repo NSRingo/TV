@@ -80,25 +80,27 @@ export const storage: ArgumentItem = {
 	description: "默认使用 PersistentStore，配置优先级为 database -> $argument -> PersistentStore (BoxJS)；选择 Argument 时为 database -> PersistentStore (BoxJS) -> $argument。",
 };
 
-export const locale: ArgumentItem = {
-	key: "Locale",
-	name: "语言",
-	type: "string",
-	defaultValue: database.TV.Settings.Locale,
-	options: [
-		{ key: "AUTO", label: "自动（跟随 App 语言）" },
-		{ key: "zh-Hans", label: "简体中文" },
-		{ key: "zh-Hant", label: "繁体中文" },
-		{ key: "yue-Hant", label: "粤语（繁体）" },
-		{ key: "en-US", label: "英语（美国）" },
-		{ key: "en-GB", label: "英语（英国）" },
-		{ key: "en-AU", label: "英语（澳大利亚）" },
-		{ key: "en-CA", label: "英语（加拿大）" },
-		{ key: "ja-JP", label: "日语" },
-		{ key: "ko-KR", label: "韩语" },
-	],
-	description: "选择 UTS 接口返回内容的语言。AUTO 保留 App 生成的语言参数和请求头，跟随 App 语言设置。",
+const localeOptions = [{ key: "AUTO", label: "自动（保留 App 语言与地区）" }, ...Object.entries(database.TV.Configs.Locale).map(([key, value]) => ({ key, label: value.label }))];
+
+const brandLocaleOptions = [{ key: "INHERIT", label: "跟随默认语言与地区" }, ...localeOptions];
+
+const localeNames: Record<string, string> = {
+	Default: "默认",
+	AppleTV: "Apple TV",
+	F1: "F1",
+	MLS: "MLS",
+	MLB: "MLB",
+	Netflix: "Netflix",
 };
+
+export const locales: ArgumentItem[] = Object.entries(database.TV.Settings.Locale).map(([key, defaultValue]) => ({
+	key: `Locale.${key}`,
+	name: `[地区] ${localeNames[key]} 语言与地区`,
+	type: "string",
+	defaultValue,
+	options: key === "Default" ? localeOptions : brandLocaleOptions,
+	description: key === "Default" ? "选择非品牌及无法识别品牌请求的语言与地区；AUTO 保留原请求。" : "选择此品牌的语言与地区；INHERIT 跟随默认设置，AUTO 保留原请求。",
+}));
 
 const brands: ArgumentItem = {
 	key: "Brands",
@@ -123,47 +125,7 @@ export const lumenKey: ArgumentItem = {
 	description: "可选，填写 Lumen 官方模块中 X-Lumen-Key 的值；留空时跳过 Lumen 影视搜索，不影响频道入口。",
 };
 
-export const countryOptions = [
-	{ key: "AUTO", label: "自动（保留原请求地区）" },
-	{ key: "CN", label: "中国大陆" },
-	{ key: "HK", label: "中国香港" },
-	{ key: "TW", label: "中国台湾" },
-	{ key: "SG", label: "新加坡" },
-	{ key: "US", label: "美国" },
-	{ key: "JP", label: "日本" },
-	{ key: "AU", label: "澳大利亚" },
-	{ key: "GB", label: "英国" },
-	{ key: "KR", label: "韩国" },
-	{ key: "CA", label: "加拿大" },
-	{ key: "IE", label: "爱尔兰" },
-];
-
-const countryNames: Record<string, string> = {
-	Configs: "配置文件",
-	Settings: "用户设置",
-	View: "内容详情地区优先级",
-	WatchNow: "主页",
-	Channels: "频道与 App",
-	Originals: "Apple TV+",
-	Sports: "体育节目",
-	Kids: "儿童",
-	Store: "商店",
-	Movies: "电影",
-	TV: "电视节目",
-	Persons: "人物",
-	Search: "搜索",
-	Others: "其他",
-};
-
-export const countries: ArgumentItem[] = Object.entries(countryNames).map(([key, name]) => ({
-	key: `CountryCode.${key}`,
-	name: `[${name}] 国家或地区代码`,
-	type: key === "View" ? "array" : "string",
-	defaultValue: key === "View" ? database.TV.Settings.CountryCode.View.join(",") : database.TV.Settings.CountryCode[key as keyof typeof database.TV.Settings.CountryCode],
-	...(key === "View" ? { boxJsType: "text" as const, description: "按优先顺序填写地区代码，以逗号分隔，默认 SG,TW。" } : { options: countryOptions, description: "选择此分类请求使用的国家或地区；AUTO 保留原值。" }),
-}));
-
-export const args: ArgumentItem[] = [...publicArgs, locale, lumenKey, storage, logLevel];
-export const argsFull: ArgumentItem[] = [...publicArgs, locale, brands, lumenKey, ...countries, storage, logLevel];
+export const args: ArgumentItem[] = [...publicArgs, locales[0], lumenKey, storage, logLevel];
+export const argsFull: ArgumentItem[] = [...publicArgs, ...locales.filter(({ key }) => key !== "Locale.Netflix"), brands, lumenKey, storage, logLevel];
 
 export default defineConfig({ output, args: argsFull });

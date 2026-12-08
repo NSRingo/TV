@@ -4,8 +4,7 @@ import test from "node:test";
 import { Console, Storage } from "@nsnanocat/util";
 import InjectBrand from "../src/class/InjectBrand.mjs";
 import database from "../src/function/database.mjs";
-import { Response } from "./host.mjs";
-import { ResponseDev } from "./host.mjs";
+import { Response, ResponseDev } from "./host.mjs";
 
 const fixtures = JSON.parse(readFileSync(new URL("fixtures/apple-search-landing.json", import.meta.url)));
 const appleIds = ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000"];
@@ -185,10 +184,10 @@ test("placement separates Apple sports cards, third-party moretv, and existing p
 	assert.deepEqual(promo, { displayType: "channelUpsell", items: [{ id: appleIds[0] }] });
 });
 
-test("Apple selection and country settings only control supplementation", () => {
-	const settings = { ...database.TV.Settings, Brands: ["tvs.sbd.241000"], CountryCode: { ...database.TV.Settings.CountryCode, Sports: "JP" } };
+test("Apple selection and Locale settings only control supplementation", () => {
+	const settings = { ...database.TV.Settings, Brands: ["tvs.sbd.241000"], Locale: { ...database.TV.Settings.Locale, F1: "ja-JP" } };
 	const body = structuredClone(fixtures.samples[1].body);
-	new InjectBrand({ settings }).InjectSearchLanding(body, { ...context, settings });
+	new InjectBrand({ settings }).InjectSearchLanding(body, { ...context, settings, configs: database.TV.Configs });
 	assert.deepEqual(
 		body.data.canvas.shelves[0].items.filter(({ type }) => type === "Brand").map(({ id }) => id),
 		appleIds,
@@ -201,8 +200,8 @@ test("Apple selection and country settings only control supplementation", () => 
 test("one injector fixes brand selection at construction while isolating images and request regions", () => {
 	const injector = new InjectBrand({ settings: { ...context.settings, Brands: ["tvs.sbd.241000"] } });
 	const first = { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [] }] } } };
-	const settings = { ...database.TV.Settings, Brands: ["tvs.sbd.241000"], CountryCode: { ...database.TV.Settings.CountryCode, Sports: "JP" } };
-	injector.InjectWatchNowLockup(first, { ...context, settings });
+	const settings = { ...database.TV.Settings, Brands: ["tvs.sbd.241000"], Locale: { ...database.TV.Settings.Locale, F1: "ja-JP" } };
+	injector.InjectWatchNowLockup(first, { ...context, settings, configs: database.TV.Configs });
 	first.data.canvas.shelves[0].items[0].images.shelfItemImage.width = 1;
 	first.data.channels[appleIds[1]].images.logoGlyph.width = 1;
 	const second = { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [] }] } } };
@@ -213,5 +212,5 @@ test("one injector fixes brand selection at construction while isolating images 
 	);
 	assert.equal(second.data.canvas.shelves[0].items[0].images.shelfItemImage.width, 2000);
 	assert.equal(second.data.channels[appleIds[1]].images.logoGlyph.width, 960);
-	assert.match(second.data.channels[appleIds[1]].url, /^https:\/\/tv.apple.com\/us\//);
+	assert.match(second.data.channels[appleIds[1]].url, /^https:\/\/tv.apple.com\/tw\//);
 });
