@@ -101,7 +101,7 @@ export async function Request($request) {
 							// 路径判断
 							switch (url.pathname) {
 								case "/uts/v3/user/settings":
-									SetLocale("Default");
+									SetLocale(Settings.Locale.Default);
 									Console.debug(JSON.stringify(body));
 									break;
 							}
@@ -111,7 +111,7 @@ export async function Request($request) {
 							switch (url.pathname) {
 								case "/v3/channels/scoreboard":
 								case "/v3/channels/scoreboard/":
-									SetLocale("Default");
+									SetLocale(Settings.Locale.Default);
 									Console.debug(JSON.stringify(body));
 									break;
 							}
@@ -145,41 +145,41 @@ export async function Request($request) {
 					// 路径判断
 					switch (url.pathname) {
 						case "/uts/v3/configurations": {
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							Console.info(`Region: ${Region}`, `Country: ${Country}`, `StoreFrontH: ${StoreFrontH}`);
 							break;
 						}
 						case "/uts/v3/user/settings":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							break;
 						case "/uts/v3/canvases/Roots/watchNow":
 						case "/uts/v3/canvases/roots/tahoma_watchnow":
 						case "/uts/v3/shelves/uts.col.UpNext":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							if (Settings.ThirdParty) if (Platform === "desktop") url.searchParams.set("pfm", "appletv");
 							break;
 						case "/uts/v3/canvases/Channels/tvs.sbd.4000":
 						case "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.4000":
 						case "/uts/v2/brands/appleTvPlus":
-							SetLocale("AppleTV");
+							SetLocale(Settings.Locale.AppleTV);
 							break;
 						case "/uts/v3/canvases/Channels/tvs.sbd.7000":
 						case "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.7000":
 						case "/uts/v3/shelves/edt.col.63bf2052-50b9-44c8-a67e-30e196e19c60":
-							SetLocale("MLS");
+							SetLocale(Settings.Locale.MLS);
 							break;
 						case "/uts/v3/canvases/Channels/tvs.sbd.241000":
 						case "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.241000":
-							SetLocale("F1");
+							SetLocale(Settings.Locale.F1);
 							break;
 						case "/uts/v3/canvases/Channels/tvs.sbd.9000":
 						case "/uts/v3/channels/tvs.sbd.9000":
 						case "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.9000":
-							SetLocale("Netflix");
+							SetLocale(Settings.Locale.Netflix);
 							break;
 						case "/uts/v3/channels":
 						case "/uts/v2/brands":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							break;
 						case "/uts/v3/canvases/Roots/sports":
 						case "/uts/v3/canvases/Roots/tahoma_sports":
@@ -194,32 +194,32 @@ export async function Request($request) {
 						case "/uts/v2/sports/teamsNearMe":
 						case "/uts/v3/canvases/Rooms/edt.item.633e0768-2135-43ac-a878-28965b853ec5": // FIFA World Cup 2022
 						case "/uts/v3/canvases/Rooms/edt.item.635968ac-89d7-4619-8f5d-8c7890aef813": // NFL THANKSGIVING 2022
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						case "/uts/v3/canvases/Rooms/edt.item.62327df1-6874-470e-98b2-a5bbeac509a2": // Friday Night Baseball - MLB - Apple TV+
-							SetLocale("MLB");
+							SetLocale(Settings.Locale.MLB);
 							if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						case "/uts/v3/canvases/Roots/kids":
 						case "/uts/v3/canvases/Roots/tahoma_kids":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							//if (Platform === "desktop") url.searchParams.set("caller", "js");
 							break;
 						case "/uts/v3/canvases/Roots/kids/tahoma_kids":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							url.pathname = "/uts/v3/canvases/Roots/tahoma_kids";
 							break;
 						case "/uts/v3/canvases/Roots/store":
 						case "/uts/v3/canvases/Roots/tahoma_store":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							break;
 						case "/uts/v3/canvases/Roots/movies":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							if (Settings.ThirdParty) if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						case "/uts/v3/canvases/Roots/tv":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							if (Settings.ThirdParty) if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						case "/uts/v3/favorite-people":
@@ -227,19 +227,19 @@ export async function Request($request) {
 						case "/uts/v2/favorites":
 						case "/uts/v2/favorites/add":
 						case "/uts/v2/favorites/remove":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							break;
 						case "/uts/v3/canvases/Roots/tahoma_searchlanding":
 						case "/uts/v3/search":
 						case "/uts/v3/search/landing":
 						case "/uts/v2/search/incremental":
 						case "/uts/v2/search/landing":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							break;
 						case "/uts/v3/watchlist":
 						case "/uts/v2/watchlist/contains":
 						case "/uts/v2/watchlist/search":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							if (Settings.ThirdParty) if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						default: {
@@ -284,22 +284,22 @@ export async function Request($request) {
 							}
 							switch (PathBrand ?? ContextBrand?.split(",").find(id => Object.values(Configs.Brand).includes(id))) {
 								case Configs.Brand.AppleTV:
-									SetLocale("AppleTV");
+									SetLocale(Settings.Locale.AppleTV);
 									break;
 								case Configs.Brand.F1:
-									SetLocale("F1");
+									SetLocale(Settings.Locale.F1);
 									break;
 								case Configs.Brand.MLS: // MLS
-									SetLocale("MLS");
+									SetLocale(Settings.Locale.MLS);
 									break;
 								case Configs.Brand.MLB:
-									SetLocale("MLB");
+									SetLocale(Settings.Locale.MLB);
 									break;
 								case Configs.Brand.Netflix:
-									SetLocale("Netflix");
+									SetLocale(Settings.Locale.Netflix);
 									break;
 								default:
-									SetLocale("Default");
+									SetLocale(Settings.Locale.Default);
 									break;
 							}
 							break;
@@ -312,10 +312,10 @@ export async function Request($request) {
 						case "/v3/register":
 						case "/v3/channels/scoreboard":
 						case "/v3/channels/scoreboard/":
-							SetLocale("Default");
+							SetLocale(Settings.Locale.Default);
 							break;
 						default:
-							if (url.pathname.includes("/v3/register/")) SetLocale("Default");
+							if (url.pathname.includes("/v3/register/")) SetLocale(Settings.Locale.Default);
 							break;
 					}
 					break;
@@ -357,13 +357,13 @@ export async function Request($request) {
 	return { $request, $response };
 
 	/**
-	 * 按品牌预设直接改写当前请求的语言与地区。
-	 * Apply the Brand preset directly to the current request locale and region.
-	 * @param {string} Brand - 已登记的 Brand 别名或 Default / Registered Brand alias or Default.
+	 * 按用户预设直接改写当前请求的语言与地区。
+	 * Apply the user preset directly to the current request locale and region.
+	 * @param {string} Preset - 当前分支的用户 Locale 预设 / User Locale preset for the current branch.
 	 * @returns {void} 不返回数据，直接修改 URL 与请求头 / No data; modifies the URL and headers in place.
 	 */
-	function SetLocale(Brand) {
-		let SelectedLocale = Settings.Locale[Brand];
+	function SetLocale(Preset) {
+		let SelectedLocale = Preset;
 		switch (SelectedLocale) {
 			case "INHERIT":
 				SelectedLocale = Settings.Locale.Default;
@@ -394,6 +394,6 @@ export async function Request($request) {
 				break;
 			}
 		}
-		Console.info(`Brand = ${Brand}, CC = ${Configs.Locale[SelectedLocale]?.countryCode}`);
+		Console.info(`Preset = ${Preset}, CC = ${Configs.Locale[SelectedLocale]?.countryCode}`);
 	}
 }
