@@ -719,7 +719,7 @@ export default class InjectBrand {
 		if (channels.length) {
 			if (!channelsAndApps) {
 				_.set(body, "data.canvas.shelves", shelves);
-				channelsAndApps = this.#Localize({ id: "uts.shlfsect.moretv", title: this.#Config.ChannelsAndApps.title, items: [] }, ["title"], options.locale);
+				channelsAndApps = this.#BuildShelf({ id: "uts.shlfsect.moretv", title: this.#Config.ChannelsAndApps.title, items: [] }, options, undefined, ["title"]);
 				const { state: door } = this.#FindShelves(shelves, ({ displayType }) => displayType === "doorLockupWithSections");
 				if (door) {
 					door.sections ??= [];
@@ -763,7 +763,7 @@ export default class InjectBrand {
 					case -1:
 						break;
 					default: {
-						const shelf = this.#BuildSportsShelf(config, options, state);
+						const shelf = this.#BuildShelf(config, options, state);
 						switch (shelf.items.length) {
 							case 0:
 								break;
@@ -1012,14 +1012,37 @@ export default class InjectBrand {
 	 * 按原生顺序补入启用的 Brand/Room 卡片；同模板保留原行，切换模板时继承原有卡片。
 	 * Supplement enabled Brand/Room cards in native order, preserving the existing shelf for the same template and retaining its cards when switching templates.
 	 * @private
-	 * @param {Object} config - #Config.epicShowcase 或 #Config.bricks 中保存的原站模板 / Original template from #Config.epicShowcase or #Config.bricks.
+	 * @param {Object} config - #Config.epicShowcase、#Config.bricks 或频道 section 的原站模板 / Original template from #Config.epicShowcase, #Config.bricks or a channel section.
 	 * @param {BrandContext} options - 本次语言与品牌选择 / Locale and brand selection for this response.
-	 * @param {Object} [state] - 任一已知模板的已有 shelf；切换时仅继承其 items / Existing shelf in either known template; only its items are inherited when switching.
-	 * @returns {Object} 原位补齐的已有 shelf 或新建 shelf；全关时不添加卡片 / Existing shelf supplemented in place or a new shelf; no cards are added when all brands are disabled.
+	 * @param {Object} [state] - 任一已知模板的已有对象；切换时仅继承其 items / Existing object in any known template; only its items are inherited when switching.
+	 * @param {string[]} [localizationPaths=["header.title"]] - 需要本地化的字段路径 / Field paths to localize.
+	 * @returns {Object} 原位补齐的已有对象或新建对象；全关时不添加卡片 / Existing object supplemented in place or a new object; no cards are added when all brands are disabled.
 	 */
-	#BuildSportsShelf(config, { locale, settings }, state) {
-		const shelf = state?.id === config.id ? state : { ...config, header: { ...config.header }, cachingPolicy: { ...config.cachingPolicy }, items: [...(state?.items ?? [])] };
-		this.#Localize(shelf, ["header.title"], locale);
+	#BuildShelf(config, { locale, settings }, state, localizationPaths = ["header.title"]) {
+		let shelf;
+		switch (state?.id === config.id) {
+			case true:
+				shelf = state;
+				break;
+			default:
+				shelf = { ...config, items: [...(state?.items ?? [])] };
+				switch (config.header) {
+					case undefined:
+						break;
+					default:
+						shelf.header = { ...config.header };
+						break;
+				}
+				switch (config.cachingPolicy) {
+					case undefined:
+						break;
+					default:
+						shelf.cachingPolicy = { ...config.cachingPolicy };
+						break;
+				}
+				break;
+		}
+		this.#Localize(shelf, localizationPaths, locale);
 		for (const [position, item] of config.items.entries()) {
 			if (!settings.Brands.includes(item.id) || shelf.items.some(({ id }) => id === item.id)) continue;
 			const card = this.#Localize({ ...item, url: item.url, images: { shelfItemImage: { ...item.images.shelfItemImage } } }, ["title"], locale);
