@@ -27,11 +27,6 @@ export async function Request($request) {
 	Console.info(`StoreFront: ${StoreFront}`, `Locale: ${Locale}`);
 	// 创建空数据
 	let body = {};
-	// 设置默认品牌
-	// Set the default brand.
-	let Brand = "Default";
-	let CountryCode;
-	const ContextBrand = url.searchParams.get("ctx_brand");
 	// 方法判断
 	switch ($request.method) {
 		case "POST":
@@ -97,7 +92,7 @@ export async function Request($request) {
 							// 路径判断
 							switch (url.pathname) {
 								case "/uts/v3/user/settings":
-									Brand = "Default";
+									SetLocale("Default");
 									Console.debug(JSON.stringify(body));
 									break;
 							}
@@ -107,7 +102,7 @@ export async function Request($request) {
 							switch (url.pathname) {
 								case "/v3/channels/scoreboard":
 								case "/v3/channels/scoreboard/":
-									Brand = "Default";
+									SetLocale("Default");
 									Console.debug(JSON.stringify(body));
 									break;
 							}
@@ -141,41 +136,41 @@ export async function Request($request) {
 					// 路径判断
 					switch (url.pathname) {
 						case "/uts/v3/configurations": {
-							Brand = "Default";
+							SetLocale("Default");
 							Console.info(`Region: ${Region}`, `Country: ${Country}`, `StoreFrontH: ${StoreFrontH}`);
 							break;
 						}
 						case "/uts/v3/user/settings":
-							Brand = "Default";
+							SetLocale("Default");
 							break;
 						case "/uts/v3/canvases/Roots/watchNow":
 						case "/uts/v3/canvases/roots/tahoma_watchnow":
 						case "/uts/v3/shelves/uts.col.UpNext":
-							Brand = "Default";
+							SetLocale("Default");
 							if (Settings.ThirdParty) if (Platform === "desktop") url.searchParams.set("pfm", "appletv");
 							break;
 						case "/uts/v3/canvases/Channels/tvs.sbd.4000":
 						case "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.4000":
 						case "/uts/v2/brands/appleTvPlus":
-							Brand = "AppleTV";
+							SetLocale("AppleTV");
 							break;
 						case "/uts/v3/canvases/Channels/tvs.sbd.7000":
 						case "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.7000":
 						case "/uts/v3/shelves/edt.col.63bf2052-50b9-44c8-a67e-30e196e19c60":
-							Brand = "MLS";
+							SetLocale("MLS");
 							break;
 						case "/uts/v3/canvases/Channels/tvs.sbd.241000":
 						case "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.241000":
-							Brand = "F1";
+							SetLocale("F1");
 							break;
 						case "/uts/v3/canvases/Channels/tvs.sbd.9000":
 						case "/uts/v3/channels/tvs.sbd.9000":
 						case "/uts/v3/shelves/uts.col.ChannelUpNext.tvs.sbd.9000":
-							Brand = "Netflix";
+							SetLocale("Netflix");
 							break;
 						case "/uts/v3/channels":
 						case "/uts/v2/brands":
-							Brand = "Default";
+							SetLocale("Default");
 							break;
 						case "/uts/v3/canvases/Roots/sports":
 						case "/uts/v3/canvases/Roots/tahoma_sports":
@@ -190,32 +185,32 @@ export async function Request($request) {
 						case "/uts/v2/sports/teamsNearMe":
 						case "/uts/v3/canvases/Rooms/edt.item.633e0768-2135-43ac-a878-28965b853ec5": // FIFA World Cup 2022
 						case "/uts/v3/canvases/Rooms/edt.item.635968ac-89d7-4619-8f5d-8c7890aef813": // NFL THANKSGIVING 2022
-							Brand = "Default";
+							SetLocale("Default");
 							if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						case "/uts/v3/canvases/Rooms/edt.item.62327df1-6874-470e-98b2-a5bbeac509a2": // Friday Night Baseball - MLB - Apple TV+
-							Brand = "MLB";
+							SetLocale("MLB");
 							if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						case "/uts/v3/canvases/Roots/kids":
 						case "/uts/v3/canvases/Roots/tahoma_kids":
-							Brand = "Default";
+							SetLocale("Default");
 							//if (Platform === "desktop") url.searchParams.set("caller", "js");
 							break;
 						case "/uts/v3/canvases/Roots/kids/tahoma_kids":
-							Brand = "Default";
+							SetLocale("Default");
 							url.pathname = "/uts/v3/canvases/Roots/tahoma_kids";
 							break;
 						case "/uts/v3/canvases/Roots/store":
 						case "/uts/v3/canvases/Roots/tahoma_store":
-							Brand = "Default";
+							SetLocale("Default");
 							break;
 						case "/uts/v3/canvases/Roots/movies":
-							Brand = "Default";
+							SetLocale("Default");
 							if (Settings.ThirdParty) if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						case "/uts/v3/canvases/Roots/tv":
-							Brand = "Default";
+							SetLocale("Default");
 							if (Settings.ThirdParty) if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						case "/uts/v3/favorite-people":
@@ -223,22 +218,24 @@ export async function Request($request) {
 						case "/uts/v2/favorites":
 						case "/uts/v2/favorites/add":
 						case "/uts/v2/favorites/remove":
-							Brand = "Default";
+							SetLocale("Default");
 							break;
 						case "/uts/v3/canvases/Roots/tahoma_searchlanding":
 						case "/uts/v3/search":
 						case "/uts/v3/search/landing":
 						case "/uts/v2/search/incremental":
 						case "/uts/v2/search/landing":
-							Brand = "Default";
+							SetLocale("Default");
 							break;
 						case "/uts/v3/watchlist":
 						case "/uts/v2/watchlist/contains":
 						case "/uts/v2/watchlist/search":
+							SetLocale("Default");
 							if (Settings.ThirdParty) if (Platform === "desktop") url.searchParams.set("pfm", "ipad");
 							break;
 						default: {
 							//if (Settings["ThirdParty"]) url.searchParams.set("pfm", (Platform === "desktop") ? "ipad" : Platform);
+							const ContextBrand = url.searchParams.get("ctx_brand");
 							let PathBrand;
 							switch (PATHs[2]) {
 								case "canvases":
@@ -276,54 +273,24 @@ export async function Request($request) {
 									}
 									break;
 							}
-							//else if (url.pathname.includes("/uts/v3/playables/")) Brand = "Default";
-							//else if (url.pathname.includes("/uts/v3/shelves/")) Brand = "Default";
 							switch (PathBrand ?? ContextBrand?.split(",").find(id => Object.values(Configs.Brand).includes(id))) {
 								case Configs.Brand.AppleTV:
-									Brand = "AppleTV";
+									SetLocale("AppleTV");
 									break;
 								case Configs.Brand.F1:
-									Brand = "F1";
+									SetLocale("F1");
 									break;
 								case Configs.Brand.MLS: // MLS
-									Brand = "MLS";
+									SetLocale("MLS");
 									break;
 								case Configs.Brand.MLB:
-									Brand = "MLB";
+									SetLocale("MLB");
 									break;
 								case Configs.Brand.Netflix:
-									Brand = "Netflix";
+									SetLocale("Netflix");
 									break;
 								default:
-									Brand = "Default";
-									break;
-							}
-							break;
-						}
-					}
-					let SelectedLocale = Settings.Locale[Brand];
-					switch (SelectedLocale) {
-						case "INHERIT":
-							SelectedLocale = Settings.Locale.Default;
-							break;
-					}
-					switch (SelectedLocale) {
-						case "AUTO":
-							break;
-						default: {
-							const LocaleConfig = Configs.Locale[SelectedLocale];
-							switch (LocaleConfig) {
-								case undefined:
-									Console.warn(`Unknown Locale: ${SelectedLocale}`);
-									break;
-								default:
-									url.searchParams.set("locale", LocaleConfig.locale);
-									CountryCode = LocaleConfig.countryCode;
-									if (Configs.Storefront[CountryCode]) {
-										if (Region) url.searchParams.set("region", CountryCode);
-										if (Country) url.searchParams.set("country", CountryCode);
-										if (StoreFrontH) url.searchParams.set("sfh", StoreFrontH.replace(/\d{6}/, Configs.Storefront[CountryCode]));
-									}
+									SetLocale("Default");
 									break;
 							}
 							break;
@@ -336,10 +303,10 @@ export async function Request($request) {
 						case "/v3/register":
 						case "/v3/channels/scoreboard":
 						case "/v3/channels/scoreboard/":
-							Brand = "Default";
+							SetLocale("Default");
 							break;
 						default:
-							if (url.pathname.includes("/v3/register/")) Brand = "Default";
+							if (url.pathname.includes("/v3/register/")) SetLocale("Default");
 							break;
 					}
 					break;
@@ -350,16 +317,54 @@ export async function Request($request) {
 					url.hostname = "play-edge.itunes.apple.com";
 					break;
 			}
-			Console.info(`Brand = ${Brand}, CC = ${CountryCode}`);
 			break;
 		case "CONNECT":
 		case "TRACE":
 			break;
 	}
-	for (const key of Object.keys($request.headers ?? {})) if (key.toLowerCase() === "x-apple-store-front" && Configs.Storefront[CountryCode]) $request.headers[key] = $request.headers[key].replace(/\d{6}/, Configs.Storefront[CountryCode]);
-	if (StoreFront || Configs.Storefront[CountryCode]) url.searchParams.set("sf", Configs.Storefront[CountryCode] ?? StoreFront);
 	Console.info(`StoreFront: ${url.searchParams.get("sf")}`, `Locale = ${url.searchParams.get("locale")}`);
 	$request.url = url.toString();
 	Console.debug(`$request.url: ${$request.url}`);
 	return { $request, $response };
+
+	/**
+	 * 按品牌预设直接改写当前请求的语言与地区。
+	 * Apply the Brand preset directly to the current request locale and region.
+	 * @param {string} Brand - 已登记的 Brand 别名或 Default / Registered Brand alias or Default.
+	 * @returns {void} 不返回数据，直接修改 URL 与请求头 / No data; modifies the URL and headers in place.
+	 */
+	function SetLocale(Brand) {
+		let SelectedLocale = Settings.Locale[Brand];
+		switch (SelectedLocale) {
+			case "INHERIT":
+				SelectedLocale = Settings.Locale.Default;
+				break;
+		}
+		switch (SelectedLocale) {
+			case "AUTO":
+				break;
+			default: {
+				const LocaleConfig = Configs.Locale[SelectedLocale];
+				switch (LocaleConfig) {
+					case undefined:
+						Console.warn(`Unknown Locale: ${SelectedLocale}`);
+						break;
+					default: {
+						const CountryCode = LocaleConfig.countryCode;
+						url.searchParams.set("locale", LocaleConfig.locale);
+						if (Configs.Storefront[CountryCode]) {
+							if (Region) url.searchParams.set("region", CountryCode);
+							if (Country) url.searchParams.set("country", CountryCode);
+							if (StoreFrontH) url.searchParams.set("sfh", StoreFrontH.replace(/\d{6}/, Configs.Storefront[CountryCode]));
+						}
+						for (const key of Object.keys($request.headers ?? {})) if (key.toLowerCase() === "x-apple-store-front" && Configs.Storefront[CountryCode]) $request.headers[key] = $request.headers[key].replace(/\d{6}/, Configs.Storefront[CountryCode]);
+						if (StoreFront || Configs.Storefront[CountryCode]) url.searchParams.set("sf", Configs.Storefront[CountryCode] ?? StoreFront);
+						break;
+					}
+				}
+				break;
+			}
+		}
+		Console.info(`Brand = ${Brand}, CC = ${Configs.Locale[SelectedLocale]?.countryCode}`);
+	}
 }
