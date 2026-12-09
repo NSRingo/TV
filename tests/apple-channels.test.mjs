@@ -30,7 +30,7 @@ test("Apple root tabs use supplied settings and preserve existing entries", () =
 	assert.deepEqual(tabs, once);
 });
 
-test("selected Apple TV uses the native Originals tab and complete Search Landing brand on iOS", () => {
+test("selected Apple TV uses the native Originals tab and complete Search Landing brand on iPad", () => {
 	const options = { pfm: "ipad", settings: { ...database.TV.Settings, Brands: ["tvs.sbd.4000"] } };
 	const injector = new InjectBrand(options);
 	const tabs = [];
@@ -79,6 +79,79 @@ test("unselected Apple TV is preserved when present and not supplemented in Home
 		assert.equal(body.data.channels["tvs.sbd.4000"], undefined);
 	}
 });
+
+test("iPad Home injection uses built-in order for shuffled selected Apple brands", () => {
+	const options = { pfm: "ipad", settings: { ...database.TV.Settings, Brands: ["tvs.sbd.7000", "tvs.sbd.4000", "tvs.sbd.241000"] } };
+	const body = { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [] }] } } };
+	const injector = new InjectBrand(options);
+	injector.InjectWatchNowLockup(body, options);
+	assert.deepEqual(
+		body.data.canvas.shelves[0].items.map(({ id }) => id),
+		appleIds,
+	);
+	const once = structuredClone(body);
+	injector.InjectWatchNowLockup(body, options);
+	assert.deepEqual(body, once);
+});
+
+for (const [variant, processResponse] of [
+	["release", Response],
+	["dev", ResponseDev],
+]) {
+	test(`${variant}: iPhone keeps selected Apple TV out of Home while preserving other brands and existing cards`, async t => {
+		t.mock.method(Storage, "getItem", () => ({}));
+		const body = {
+			data: {
+				canvas: {
+					shelves: [
+						{ displayType: "brandLockup", items: [] },
+						{ displayType: "doorLockupWithSections", sections: [{ id: "uts.shlfsect.moretv", items: [] }] },
+					],
+				},
+			},
+		};
+		const response = await processResponse({ url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Roots/tahoma_watchnow?pfm=iphone&v=101", headers: {}, $argument: "Brands=MLS,AppleTV,F1,Lumen&LogLevel=OFF" }, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+		const actual = JSON.parse(response.body);
+		assert.deepEqual(
+			actual.data.canvas.shelves[0].items.map(({ id }) => id),
+			["tvs.sbd.lumen", "tvs.sbd.241000", "tvs.sbd.7000"],
+		);
+		assert.deepEqual(
+			actual.data.canvas.shelves[1].sections[0].items.map(({ id }) => id),
+			["tvs.sbd.lumen"],
+		);
+		assert.equal(actual.data.channels["tvs.sbd.4000"], undefined);
+		assert.deepEqual(JSON.parse((await processResponse({ url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Roots/tahoma_watchnow?pfm=iphone&v=101", headers: {}, $argument: "Brands=MLS,AppleTV,F1,Lumen&LogLevel=OFF" }, { headers: { "Content-Type": "application/json" }, body: response.body })).body), actual);
+		const original = structuredClone(fixtures.samples[0].body);
+		const appleCard = original.data.canvas.shelves[0].items[0];
+		const appleBrand = { ...original.data.channels["tvs.sbd.4000"], isSubscribed: false };
+		const existing = { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [appleCard] }] }, channels: { "tvs.sbd.4000": appleBrand } } };
+		const preserved = await processResponse({ url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Roots/tahoma_watchnow?pfm=iphone&v=101", headers: {}, $argument: "Brands=AppleTV&LogLevel=OFF" }, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(existing) });
+		assert.deepEqual(JSON.parse(preserved.body), existing);
+	});
+
+	for (const path of ["/uts/v3/search/landing", "/uts/v3/canvases/Roots/tahoma_searchlanding"]) {
+		test(`${variant}: selected Apple TV restores Search Landing on iPhone through ${path}`, async t => {
+			t.mock.method(Storage, "getItem", () => ({}));
+			const input = structuredClone(fixtures.samples[0].body);
+			const shelf = input.data.canvas.shelves[0];
+			shelf.items = shelf.items.filter(({ id }) => id !== "tvs.sbd.4000");
+			delete input.data.channels["tvs.sbd.4000"];
+			const request = { url: `https://uts-api.itunes.apple.com${path}?sf=143441&pfm=iphone&v=101`, headers: {}, $argument: "Brands=MLS,AppleTV,F1&LogLevel=OFF" };
+			const response = await processResponse(request, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+			const actual = JSON.parse(response.body);
+			assert.deepEqual(
+				actual.data.canvas.shelves[0].items.filter(({ type }) => type === "Brand").map(({ id }) => id),
+				appleIds,
+			);
+			const card = actual.data.canvas.shelves[0].items[0];
+			assert.equal(card.url, "https://tv.apple.com/us/channel/apple-tv/tvs.sbd.4000");
+			assert.deepEqual(card.images, fixtures.samples[0].body.data.canvas.shelves[0].items[0].images);
+			assert.equal(actual.data.channels["tvs.sbd.4000"].isAppleTvPlus, true);
+			assert.deepEqual(JSON.parse((await processResponse(request, { headers: { "Content-Type": "application/json" }, body: response.body })).body), actual);
+		});
+	}
+}
 
 for (const fixture of fixtures.samples) {
 	for (const [variant, processResponse] of [

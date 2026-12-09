@@ -85,7 +85,7 @@ for (const [variant, processResponse, processRequest] of [
 	test(`${variant}: pfm drives platform behavior and shuffled Brands preserve built-in order`, async t => {
 		t.mock.method(Storage, "getItem", () => ({}));
 		for (const [platform, expected] of [
-			["iphone", ["WatchNow", "Library"]],
+			["iphone", ["WatchNow", "Originals", "Library"]],
 			["ipad", ["WatchNow", "Originals", "Grevy", "MLS", "Library"]],
 		]) {
 			const body = structuredClone(fixture.body);
@@ -97,8 +97,31 @@ for (const [variant, processResponse, processRequest] of [
 				JSON.parse(response.body).data.applicationProps.tabs.map(({ type }) => type),
 				expected,
 			);
-			assert.deepEqual(body.data.applicationProps.tabs.map(({ type }) => type), ["WatchNow", "Library"]);
+			assert.deepEqual(
+				body.data.applicationProps.tabs.map(({ type }) => type),
+				["WatchNow", "Library"],
+			);
 		}
+	});
+
+	test(`${variant}: iphone adds selected Apple TV after WatchNow without adding F1 or MLS`, async t => {
+		t.mock.method(Storage, "getItem", () => ({}));
+		const body = structuredClone(fixture.body);
+		body.data.applicationProps.tabs = body.data.applicationProps.tabs.filter(({ type }) => ["WatchNow", "Library"].includes(type));
+		const url = new URL(fixture.url);
+		url.searchParams.set("pfm", "iphone");
+		const request = { url: url.toString(), headers: {}, $argument: "Brands=AppleTV,F1,MLS&LogLevel=OFF" };
+		const response = await processResponse(request, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+		const tabs = JSON.parse(response.body).data.applicationProps.tabs;
+		assert.deepEqual(
+			tabs.map(({ type }) => type),
+			["WatchNow", "Originals", "Library"],
+		);
+		assert.deepEqual(
+			tabs[1],
+			fixture.body.data.applicationProps.tabs.find(({ type }) => type === "Originals"),
+		);
+		assert.deepEqual(JSON.parse((await processResponse(request, { headers: { "Content-Type": "application/json" }, body: response.body })).body), JSON.parse(response.body));
 	});
 
 	for (const platform of ["desktop", "iphone"]) {

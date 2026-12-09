@@ -775,15 +775,14 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * 补齐非 iPhone 的 F1、MLS 导航；以已有品牌和主页、资料库定位，保留原导航对象与相对顺序。
-	 * Supplement selected F1 and MLS navigation outside iPhone using existing brands, Home and Library as anchors, preserving upstream objects and their relative order.
+	 * 按 URL 自带的 pfm 补齐品牌根导航；iPhone 仅补 Apple TV，以已有品牌和主页、资料库定位。
+	 * Supplement root brand navigation using the URL-provided pfm, with Apple TV alone on iPhone, using existing brands, Home and Library as anchors.
 	 * @param {Object[]} tabs - 原响应的导航数组，由调用方确认存在 / Existing body.data.applicationProps.tabs array.
 	 * @param {BrandContext} options - 本次请求的平台与品牌上下文 / Platform and brand context for this request.
 	 * @returns {Object[]} 原导航数组引用，已有 tab 保留 / The same navigation array, preserving existing tabs.
 	 */
 	InjectUTSConfigurationTabs(tabs, options) {
-		if (options.pfm === "iphone") return tabs;
-		for (const config of this.#Config.brands) {
+		for (const config of this.#SelectConfigs("RootTabs", options.pfm)) {
 			if (!config.tab.target || tabs.some(({ target }) => target?.id === config.id)) continue;
 			const position = this.#Config.appleOrder.indexOf(config.id);
 			let index =
@@ -811,14 +810,14 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * 按配置补入频道卡片；缺少频道和 App section 时仅在 Watchlist 锚点确定后创建，锚点缺失则保持原样。
-	 * Supplement selected channel cards, creating the Channels and Apps section only when the Watchlist anchor exists and leaving other responses unchanged.
+	 * 按配置补入频道卡片；iPhone 不向首页补 Apple TV，缺少频道和 App section 时仅在 Watchlist 锚点确定后创建。
+	 * Supplement selected channel cards without adding Apple TV to iPhone Home, creating Channels and Apps only at a confirmed Watchlist anchor.
 	 * @param {Object} body - 原响应正文，同时读写 `body.data.canvas.shelves` 和 `body.data.channels`。
 	 * @param {BrandContext} options - 本次请求上下文；使用已启用的品牌配置补入卡片 / Request context; supplement cards from the enabled brand configurations.
 	 * @returns {Object} 原 body 引用。
 	 */
 	InjectWatchNowLockup(body, options) {
-		const configs = this.#Config.brands;
+		const configs = this.#SelectConfigs("Home", options.pfm);
 		const shelves = body.data?.canvas?.shelves ?? [];
 		const { matches: lockups } = this.#FindShelves(shelves, ({ displayType }) => displayType === "channelLockup" || displayType === "brandLockup");
 		for (const shelf of lockups) {
@@ -1108,6 +1107,35 @@ export default class InjectBrand {
 			Console.error(`${this.Name}.InjectSearch`, error);
 			return [];
 		}
+	}
+
+	/**
+	 * 按注入场景和 URL 自带的 pfm 选择配置，保留构造器已确定的内置品牌顺序。
+	 * Select configs by injection scene and the URL-provided pfm while preserving the constructor's built-in brand order.
+	 * @private
+	 * @param {'Home'|'RootTabs'} scene - 首页卡片或根导航 / Home cards or root navigation.
+	 * @param {string|null} [pfm] - 请求 URL 自带的官方平台参数 / Official platform parameter from the request URL.
+	 * @returns {BrandConfig[]} 当前场景配置，顺序与 #Config.brands 一致 / Configs for the scene in #Config.brands order.
+	 */
+	#SelectConfigs(scene, pfm) {
+		let configs = this.#Config.brands;
+		switch (scene) {
+			case "Home":
+				switch (pfm) {
+					case "iphone":
+						configs = configs.filter(({ id }) => id !== "tvs.sbd.4000");
+						break;
+				}
+				break;
+			case "RootTabs":
+				switch (pfm) {
+					case "iphone":
+						configs = configs.filter(({ id }) => id === "tvs.sbd.4000");
+						break;
+				}
+				break;
+		}
+		return configs;
 	}
 
 	/**
