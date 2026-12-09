@@ -96,7 +96,8 @@ for (const [variant, processResponse] of [
 					assert.equal(actual.data.channels[brandId].type, "Brand");
 					assert.equal(new URL(actual.data.channels[brandId].url).pathname.split("/")[1], "us");
 					delete actual.data.channels[brandId];
-					for (const id of ["tvs.sbd.241000", "tvs.sbd.7000"]) {
+					assert.equal(actual.data.channels["tvs.sbd.4000"].isAppleTvPlus, true);
+					for (const id of ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000"]) {
 						assert.equal(actual.data.channels[id].isFirstParty, true);
 						assert.equal(actual.data.channels[id].isApSubscription, true);
 						assert.equal(actual.data.channels[id].isSubscribed, undefined);

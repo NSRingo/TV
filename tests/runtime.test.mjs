@@ -146,7 +146,7 @@ test("empty BoxJs and argument arrays disable brand injection with normal Storag
 		globalThis.$argument = { Storage: "Argument", Brands: [], LogLevel: "OFF" };
 		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, []);
 		globalThis.$argument = { Storage: "database", Brands: [], LogLevel: "OFF" };
-		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, ["tvs.sbd.241000", "tvs.sbd.7000", "tvs.sbd.lumen"]);
+		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000", "tvs.sbd.lumen"]);
 	}
 });
 

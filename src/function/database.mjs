@@ -5,7 +5,7 @@ export default {
 			isWorkaroundSSLPinning: true,
 			Locale: { Default: "AUTO", AppleTV: "zh-Hans-SG", F1: "en-US", MLS: "INHERIT", MLB: "en-US", Netflix: "en-US" },
 			LumenKey: "",
-			Brands: ["F1", "MLS", "Lumen"],
+			Brands: ["AppleTV", "F1", "MLS", "Lumen"],
 		},
 		Configs: {
 			Brand: {
