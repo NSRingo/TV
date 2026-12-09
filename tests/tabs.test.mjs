@@ -82,6 +82,25 @@ for (const [variant, processResponse, processRequest] of [
 		});
 	}
 
+	test(`${variant}: pfm drives platform behavior and shuffled Brands preserve built-in order`, async t => {
+		t.mock.method(Storage, "getItem", () => ({}));
+		for (const [platform, expected] of [
+			["iphone", ["WatchNow", "Library"]],
+			["ipad", ["WatchNow", "Originals", "Grevy", "MLS", "Library"]],
+		]) {
+			const body = structuredClone(fixture.body);
+			body.data.applicationProps.tabs = body.data.applicationProps.tabs.filter(({ type }) => ["WatchNow", "Library"].includes(type));
+			const url = new URL(fixture.url);
+			url.searchParams.set("pfm", platform);
+			const response = await processResponse({ url: url.toString(), headers: {}, $argument: "Brands=MLS,AppleTV,F1&LogLevel=OFF" }, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+			assert.deepEqual(
+				JSON.parse(response.body).data.applicationProps.tabs.map(({ type }) => type),
+				expected,
+			);
+			assert.deepEqual(body.data.applicationProps.tabs.map(({ type }) => type), ["WatchNow", "Library"]);
+		}
+	});
+
 	for (const platform of ["desktop", "iphone"]) {
 		test(`${variant}: ${platform} preserves complete server brand tabs even when unselected`, async t => {
 			t.mock.method(Storage, "getItem", () => ({}));
