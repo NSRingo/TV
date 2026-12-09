@@ -968,7 +968,7 @@ export default class InjectBrand {
 		const { term, keyword, config, matches } = this.#ResolveSearch(options);
 		const items = keyword && config ? await this.#SearchLumen(config, term, options.lumenKey) : [];
 		if (matches || items.length) {
-			const channel = this.#BuildBrand(config, options, body.data?.channels?.[config.id]);
+			const channel = body.data?.channels?.[config.id] ?? this.#BuildBrand(config, options, undefined);
 			const brands = matches ? [channel] : [];
 			const categories = this.#BuildSearchCategoryShelves(options, term);
 			_.set(body, "data.canvas.shelves", body.data?.canvas?.shelves ?? []);
@@ -988,7 +988,8 @@ export default class InjectBrand {
 					break;
 			}
 			for (const category of selectedCategories) {
-				const shelf = body.data.canvas.shelves.find(({ id }) => id === category.id) ?? { ...category };
+				const { state: existing } = this.#FindShelves(body.data.canvas.shelves, ({ id }) => id === category.id);
+				const shelf = existing ?? { ...category };
 				switch (body.data.canvas.shelves.indexOf(shelf)) {
 					case -1: {
 						let index = 0;
@@ -1008,12 +1009,12 @@ export default class InjectBrand {
 						break;
 					}
 				}
-				_.set(shelf, "items", [...navigation, ...(shelf.items ?? []).filter(({ id }) => !navigation.some(item => item.id === id))]);
+				_.set(shelf, "items", this.#PrependMissing(shelf.items ?? [], navigation));
 			}
 			switch (topResultsOnly) {
 				case false: {
 					const injected = items.length ? [this.#BuildSearchResultShelf(channel, items)] : [];
-					body.data.canvas.shelves.splice(0, body.data.canvas.shelves.length, ...injected, ...body.data.canvas.shelves.filter(({ id }) => !injected.some(shelf => shelf.id === id)));
+					_.set(body, "data.canvas.shelves", this.#PrependMissing(body.data.canvas.shelves, injected));
 					break;
 				}
 			}
@@ -1033,12 +1034,12 @@ export default class InjectBrand {
 		const { term, keyword, config, matches } = this.#ResolveSearch(options);
 		const items = keyword && config ? await this.#SearchLumen(config, term, options.lumenKey) : [];
 		if (matches || items.length) {
-			const channel = this.#BuildBrand(config, options, body.data?.channels?.[config.id]);
+			const channel = body.data?.channels?.[config.id] ?? this.#BuildBrand(config, options, undefined);
 			const brands = matches ? [channel] : [];
 			const category = this.#BuildSearchCategoryShelves(options, term).find(({ id }) => id === "uts.col.search.TR");
 			_.set(body, "data.shelf", body.data?.shelf ?? { ...category });
 			const navigation = [...brands, ...items];
-			_.set(body, "data.shelf.items", [...navigation, ...(body.data.shelf.items ?? []).filter(({ id }) => !navigation.some(item => item.id === id))]);
+			_.set(body, "data.shelf.items", this.#PrependMissing(body.data.shelf.items ?? [], navigation));
 			_.set(body, ["data", "channels", channel.id], channel);
 		}
 		return body;
@@ -1054,10 +1055,10 @@ export default class InjectBrand {
 	InjectBrandResults(body, options) {
 		const { config, matches } = this.#ResolveSearch(options);
 		if (matches) {
-			const channel = this.#BuildBrand(config, options, body.data?.channels?.[config.id]);
+			const channel = body.data?.channels?.[config.id] ?? this.#BuildBrand(config, options, undefined);
 			const category = this.#BuildSearchCategoryShelves(options, options.searchTerm).find(({ id }) => id === "uts.col.search.BR");
 			_.set(body, "data.shelf", body.data?.shelf ?? { ...category });
-			_.set(body, "data.shelf.items", [channel, ...(body.data.shelf.items ?? []).filter(({ id }) => id !== channel.id)]);
+			_.set(body, "data.shelf.items", this.#PrependMissing(body.data.shelf.items ?? [], [channel]));
 			_.set(body, ["data", "channels", channel.id], channel);
 		}
 		return body;
@@ -1107,6 +1108,19 @@ export default class InjectBrand {
 			Console.error(`${this.Name}.InjectSearch`, error);
 			return [];
 		}
+	}
+
+	/**
+	 * 只把缺失 ID 前置到数组，已有对象及其相对顺序保持不变；没有新增时保留原数组引用。
+	 * Prepend only missing IDs while preserving existing objects and their relative order, retaining the original array when nothing is added.
+	 * @private
+	 * @param {Object[]} items - 原数组 / Original array.
+	 * @param {Object[]} navigation - 本次候选导航项 / Candidate navigation items.
+	 * @returns {Object[]} 缺失项与原数组组成的新数组，或没有缺失项时的原数组引用 / New array with missing items followed by existing items, or the original array when none are missing.
+	 */
+	#PrependMissing(items, navigation) {
+		const additions = navigation.filter(({ id }) => !items.some(item => item.id === id));
+		return additions.length ? [...additions, ...items] : items;
 	}
 
 	/**

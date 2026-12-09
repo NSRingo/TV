@@ -78,9 +78,10 @@ test("one instance searches concurrently with method-local context and mutates t
 	const shelfBody = { data: { shelf } };
 	const [canvasResult, shelfResult] = await Promise.all([injector.InjectSearch(canvasBody, { pfm: "ipad", settings, searchTerm: "Lumen", topResultsOnly: false, lumenKey: "tablet-key" }), injector.InjectTopResults(shelfBody, { pfm: "desktop", settings, searchTerm: "Dune", lumenKey: "desktop-key" })]);
 	assert.equal(canvasResult, canvasBody);
-	assert.equal(canvasBody.data.canvas.shelves, shelves);
-	assert.equal(shelves[1], tr);
-	assert.equal(shelves[2], br);
+	assert.notEqual(canvasBody.data.canvas.shelves, shelves);
+	assert.deepEqual(shelves, [tr, br]);
+	assert.equal(canvasBody.data.canvas.shelves[1], tr);
+	assert.equal(canvasBody.data.canvas.shelves[2], br);
 	assert.equal(tr.items[0].id, brandId);
 	assert.equal(br.items[0].id, brandId);
 	assert.equal(new URL(canvasBody.data.channels[brandId].url).pathname.split("/")[1], "us");
@@ -102,6 +103,88 @@ test("one instance searches concurrently with method-local context and mutates t
 	);
 	assert.equal(JSON.stringify(canvasBody).includes("tablet-key"), false);
 	assert.equal(JSON.stringify(shelfBody).includes("desktop-key"), false);
+});
+
+test("existing Brand Results entries keep their position and dictionary references when nothing is missing", t => {
+	backend(t, { items: [] });
+	const injector = new InjectBrand({ settings });
+	const existingItem = { id: brandId, type: "Brand", title: "Original", url: "https://tv.apple.com/us/channel/lumen/tvs.sbd.lumen", custom: { keep: true }, isPinned: true };
+	const originalItem = structuredClone(existingItem);
+	const items = [{ id: "first" }, existingItem, { id: "last" }];
+	const body = { data: { shelf: { id: "uts.col.search.BR", items }, channels: { [brandId]: existingItem } } };
+	injector.InjectBrandResults(body, { pfm: "desktop", settings, searchTerm: "Lumen" });
+	assert.equal(body.data.shelf.items, items);
+	assert.equal(body.data.shelf.items[1], existingItem);
+	assert.equal(body.data.channels[brandId], existingItem);
+	assert.deepEqual(body.data.channels[brandId], originalItem);
+	const once = structuredClone(body);
+	injector.InjectBrandResults(body, { pfm: "desktop", settings, searchTerm: "Lumen" });
+	assert.deepEqual(body, once);
+	const missingDictionary = { data: { shelf: { id: "uts.col.search.BR", items }, channels: {} } };
+	injector.InjectBrandResults(missingDictionary, { pfm: "desktop", settings, searchTerm: "Lumen" });
+	assert.equal(missingDictionary.data.shelf.items, items);
+	assert.equal(missingDictionary.data.shelf.items[1], existingItem);
+	assert.equal(missingDictionary.data.channels[brandId].id, brandId);
+});
+
+test("main search prepends only missing items and preserves an existing result shelf", async t => {
+	backend(t);
+	const injector = new InjectBrand({ settings });
+	const existingItem = { id: brandId, type: "Brand", title: "Original", url: "https://tv.apple.com/us/channel/lumen/tvs.sbd.lumen", custom: { keep: true } };
+	const originalItems = [{ id: "first" }, existingItem, { id: "last" }];
+	const tr = { id: "uts.col.search.TR", items: [...originalItems] };
+	const result = { id: "edt.shelf.lumen-search", items: [{ id: "legacy" }] };
+	const br = { id: "uts.col.search.BR", items: [...originalItems] };
+	const before = { id: "before" };
+	const after = { id: "after" };
+	const shelves = [before, tr, result, br, after];
+	const body = { data: { canvas: { shelves }, channels: { [brandId]: existingItem } } };
+	const options = { pfm: "desktop", settings, searchTerm: "Lumen", topResultsOnly: true, lumenKey };
+	await injector.InjectSearch(body, options);
+	assert.deepEqual(
+		body.data.canvas.shelves.map(({ id }) => id),
+		["before", "uts.col.search.TR", "edt.shelf.lumen-search", "uts.col.search.BR", "after"],
+	);
+	assert.deepEqual(
+		tr.items.map(({ id }) => id),
+		[...movies.map(({ id }) => id), "first", brandId, "last"],
+	);
+	assert.equal(tr.items[3], existingItem);
+	assert.deepEqual(br.items, originalItems);
+	assert.equal(br.items[1], existingItem);
+	assert.equal(body.data.canvas.shelves[2], result);
+	assert.deepEqual(result.items, [{ id: "legacy" }]);
+	assert.equal(body.data.channels[brandId], existingItem);
+	assert.equal(body.data.channels[brandId].url, "https://tv.apple.com/us/channel/lumen/tvs.sbd.lumen");
+	const once = structuredClone(body);
+	const trItems = tr.items;
+	const brItems = br.items;
+	await injector.InjectSearch(body, { ...options, topResultsOnly: false });
+	assert.equal(body.data.canvas.shelves, shelves);
+	assert.equal(tr.items, trItems);
+	assert.equal(br.items, brItems);
+	assert.deepEqual(body, once);
+});
+
+test("Top Results prepends only missing movies without moving an existing channel", async t => {
+	backend(t);
+	const injector = new InjectBrand({ settings });
+	const existingItem = { id: brandId, type: "Brand", title: "Original", url: "https://tv.apple.com/us/channel/lumen/tvs.sbd.lumen" };
+	const items = [{ id: "first" }, existingItem, { id: "last" }];
+	const body = { data: { shelf: { id: "uts.col.search.TR", items }, channels: { [brandId]: existingItem } } };
+	const options = { pfm: "desktop", settings, searchTerm: "Lumen", lumenKey };
+	await injector.InjectTopResults(body, options);
+	assert.deepEqual(
+		body.data.shelf.items.map(({ id }) => id),
+		[...movies.map(({ id }) => id), "first", brandId, "last"],
+	);
+	assert.equal(body.data.shelf.items[3], existingItem);
+	assert.equal(body.data.channels[brandId], existingItem);
+	const mergedItems = body.data.shelf.items;
+	const once = structuredClone(body);
+	await injector.InjectTopResults(body, options);
+	assert.equal(body.data.shelf.items, mergedItems);
+	assert.deepEqual(body, once);
 });
 
 for (const fixture of channelTypes.samples) {
@@ -131,13 +214,12 @@ for (const fixture of channelTypes.samples) {
 	});
 }
 
-test("existing Lumen subscription, consent, installation and pin state is preserved across every injection", async t => {
+test("existing Lumen subscription, consent, installation and pin state is preserved in configuration, Home and Search Landing", async t => {
 	backend(t, { items: [] });
 	for (const [path, method, shelves] of [
 		["/uts/v3/configurations", "InjectUTSConfigurationChannelsAndApps", []],
 		["/uts/v3/canvases/Roots/watchNow", "InjectWatchNowLockup", [{ displayType: "channelLockup", items: [] }]],
 		["/uts/v3/search/landing", "InjectSearchLanding", []],
-		["/uts/v3/search", "InjectSearch", []],
 	]) {
 		const injector = new InjectBrand({ settings });
 		const state = { isConsented: false, isInstalled: false, isSubscribed: false, isPinned: true };
