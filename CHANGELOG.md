@@ -1,6 +1,5 @@
 ### 🆕 New Features
-  * 新增可配置的品牌入口，支持 F1、MLS 和 Lumen；全部取消选择即可关闭额外品牌注入。
-  * 新增 Apple TV 品牌入口，可在启用的品牌中选择。
+  * 新增可配置的品牌入口，默认补入 Apple TV、F1、MLS 和 Lumen；全部取消选择即可关闭额外品牌注入。
   * Watch Now 新增 F1 和 MLS 体育导航入口。
   * Lumen 支持频道入口及影视搜索，可通过 `LumenKey` 启用搜索鉴权；留空密钥仍可使用频道入口。
   * 新增按 Brand 划分的 `Locale.*` 语言与地区预设，单项设置同时选择语言和地区。
@@ -11,9 +10,10 @@
 
 ### 🛠️ Bug Fixes
   * UTS 请求不再携带条件 `If-None-Match`，避免缓存验证影响响应处理。
+  * 修复搜索已有品牌入口被重新置顶的问题，保留原有位置。
 
 ### 🔣 Dependencies
-  * 更新 `@nsnanocat/url` 至 `1.2.6`、`@nsnanocat/util` 至 `2.7.6`，新增 Hono `4.13.5`。
+  * 更新 `@nsnanocat/url` 至 `1.2.6`、`@nsnanocat/util` 至 `2.7.8`，新增 Hono `4.13.5`。
   * 参数构造器由 `@iringo/arguments-builder` `1.8.5` 迁移至 `@nsnanocat/arguments-builder` `1.8.7`。
   * 构建工具由 Rspack `1.1.8` 与 `node-polyfill-webpack-plugin` `4.1.0` 迁移至 Rollup `4.63.1`，新增 `@rollup/plugin-node-resolve` `16.0.3` 和 `@rollup/plugin-terser` `1.0.0`。
   * 新增 Biome `2.5.11`、`npm-run-all` `4.1.5`、TypeScript `6.0.3` 和 Wrangler `4.127.1` 开发依赖。
