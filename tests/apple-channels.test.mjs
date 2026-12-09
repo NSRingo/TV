@@ -7,6 +7,8 @@ import database from "../src/function/database.mjs";
 import { Response, ResponseDev } from "./host.mjs";
 
 const fixtures = JSON.parse(readFileSync(new URL("fixtures/apple-search-landing.json", import.meta.url)));
+const tabFixtures = JSON.parse(readFileSync(new URL("fixtures/us-tabs.json", import.meta.url)));
+const channelFixtures = JSON.parse(readFileSync(new URL("fixtures/channel-responses.json", import.meta.url)));
 const appleIds = ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000"];
 const context = { pfm: "ipad", settings: { ...database.TV.Settings, Brands: [...appleIds, "tvs.sbd.lumen"] } };
 Console.logLevel = "OFF";
@@ -21,28 +23,55 @@ test("Apple root tabs use supplied settings and preserve existing entries", () =
 	assert.equal(tabs[0], search);
 	assert.deepEqual(
 		tabs.slice(1).map(({ type }) => type),
-		["Grevy", "MLS"],
+		["Originals", "Grevy", "MLS"],
 	);
 	const once = structuredClone(tabs);
 	injector.InjectUTSConfigurationTabs(tabs, options);
 	assert.deepEqual(tabs, once);
 });
 
-test("Apple TV is preserved when present and never supplemented in Home or Browse", () => {
+test("selected Apple TV uses the native Originals tab and complete Search Landing brand on iOS", () => {
+	const options = { pfm: "ipad", settings: { ...database.TV.Settings, Brands: ["tvs.sbd.4000"] } };
+	const injector = new InjectBrand(options);
+	const tabs = [];
+	injector.InjectUTSConfigurationTabs(tabs, options);
+	assert.deepEqual(tabs, [tabFixtures.body.data.applicationProps.tabs[2]]);
+	const body = structuredClone(fixtures.samples[0].body);
+	const shelf = body.data.canvas.shelves[0];
+	shelf.items = shelf.items.filter(({ id }) => id !== "tvs.sbd.4000");
+	delete body.data.channels["tvs.sbd.4000"];
+	injector.InjectSearchLanding(body, options);
+	const card = body.data.canvas.shelves[0].items[0];
+	const original = fixtures.samples[0].body.data.canvas.shelves[0].items[0];
+	assert.equal(card.id, "tvs.sbd.4000");
+	assert.equal(card.url, "https://tv.apple.com/us/channel/apple-tv/tvs.sbd.4000");
+	assert.deepEqual(card.images, original.images);
+	const brand = body.data.channels["tvs.sbd.4000"];
+	assert.deepEqual(brand.images, channelFixtures.search[3].body.data.channels["tvs.sbd.4000"].images);
+	assert.equal(brand.isApSubscription, true);
+	assert.equal(brand.isFirstParty, true);
+	assert.equal(brand.isAppleTvPlus, true);
+	assert.equal(brand.isTvAppBrand, false);
+	assert.equal(brand.isWatchlistEnabled, true);
+	assert.equal(brand.shouldTrackPlayActivity, true);
+});
+
+test("unselected Apple TV is preserved when present and not supplemented in Home or Browse", () => {
+	const options = { ...context, settings: { ...context.settings, Brands: context.settings.Brands.filter(id => id !== "tvs.sbd.4000") } };
 	for (const method of ["InjectWatchNowLockup", "InjectSearchLanding"]) {
 		const body = structuredClone(fixtures.samples[0].body);
 		const shelf = body.data.canvas.shelves[0];
 		if (method === "InjectWatchNowLockup") shelf.displayType = "brandLockup";
 		const original = shelf.items.find(({ id }) => id === "tvs.sbd.4000");
-		const injector = new InjectBrand(context);
-		injector[method](body, context);
+		const injector = new InjectBrand(options);
+		injector[method](body, options);
 		assert.equal(
 			shelf.items.find(({ id }) => id === "tvs.sbd.4000"),
 			original,
 		);
 		shelf.items = shelf.items.filter(({ id }) => id !== "tvs.sbd.4000");
 		delete body.data.channels["tvs.sbd.4000"];
-		injector[method](body, context);
+		injector[method](body, options);
 		assert.equal(
 			shelf.items.some(({ id }) => id === "tvs.sbd.4000"),
 			false,
