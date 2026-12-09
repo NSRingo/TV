@@ -180,6 +180,7 @@ export interface Settings {
      * @remarks
      *
      * Possible values:
+     * - `'AppleTV'` - Apple TV
      * - `'F1'` - F1（一级方程式赛车）
      * - `'MLS'` - MLS（Major League Soccer）
      * - `'MLB'` - MLB（Friday Night Baseball）
@@ -188,7 +189,7 @@ export interface Settings {
      *
      * @defaultValue ["F1","MLS","Lumen"]
      */
-    Brands?: ('F1' | 'MLS' | 'MLB' | 'Lumen' | 'Netflix')[];
+    Brands?: ('AppleTV' | 'F1' | 'MLS' | 'MLB' | 'Lumen' | 'Netflix')[];
     /**
      * [Lumen] 搜索鉴权 X-Lumen-Key
      *

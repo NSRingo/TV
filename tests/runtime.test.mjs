@@ -112,9 +112,9 @@ test("Storage precedence merges nested settings and preserves database defaults"
 test("setENV resolves brand names into IDs without selecting ordinary navigation", t => {
 	t.mock.method(Storage, "getItem", () => ({}));
 	const original = JSON.stringify(database);
-	globalThis.$argument = qs.parse("Brands=Originals,F1,MLS,MLB,Lumen,Netflix,WatchNow,Sports,Store,Movies,TV,ChannelsAndApps,Library,Search&LogLevel=OFF");
+	globalThis.$argument = qs.parse("Brands=AppleTV,F1,MLS,MLB,Lumen,Netflix,WatchNow,Sports,Store,Movies,TV,ChannelsAndApps,Library,Search&LogLevel=OFF");
 	const { Settings } = setENV("iRingo", "TV", database);
-	assert.deepEqual(Settings.Brands, ["tvs.sbd.241000", "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen", "tvs.sbd.9000"]);
+	assert.deepEqual(Settings.Brands, ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen", "tvs.sbd.9000"]);
 	assert.equal(JSON.stringify(database), original);
 });
 

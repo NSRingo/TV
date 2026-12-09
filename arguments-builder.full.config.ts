@@ -110,6 +110,7 @@ const brands: ArgumentItem = {
 	boxJsType: "checkboxes",
 	defaultValue: database.TV.Settings.Brands,
 	options: [
+		{ key: "AppleTV", label: "Apple TV" },
 		{ key: "F1", label: "F1（一级方程式赛车）" },
 		{ key: "MLS", label: "MLS（Major League Soccer）" },
 		{ key: "Lumen", label: "Lumen" },
