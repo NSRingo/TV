@@ -4,33 +4,33 @@ import database from "./src/function/database.mjs";
 
 export const output = {
 	surge: {
-		path: "./dist/iRingo.TV.sgmodule",
+		path: "./dist/iRingo.TVKit.sgmodule",
 		transformEgern: {
 			enable: true,
-			path: "./dist/iRingo.TV.yaml",
+			path: "./dist/iRingo.TVKit.yaml",
 		},
 	},
 	loon: {
-		path: "./dist/iRingo.TV.plugin",
+		path: "./dist/iRingo.TVKit.plugin",
 	},
 	customItems: [
 		{
-			path: "./dist/iRingo.TV.snippet",
+			path: "./dist/iRingo.TVKit.snippet",
 			template: "./template/quantumultx.handlebars",
 		},
 		{
-			path: "./dist/iRingo.TV.stoverride",
+			path: "./dist/iRingo.TVKit.stoverride",
 			template: "./template/stash.handlebars",
 		},
 		{
-			path: "./dist/iRingo.TV.srmodule",
+			path: "./dist/iRingo.TVKit.srmodule",
 			template: "./template/shadowrocket.handlebars",
 		},
 	],
 	dts: { isExported: true, path: "./src/types.d.ts" },
 	boxjsSettings: {
 		path: "./template/boxjs.settings.json",
-		scope: "@iRingo.TV.Settings",
+		scope: "@iRingo.TVKit.Settings",
 	},
 };
 

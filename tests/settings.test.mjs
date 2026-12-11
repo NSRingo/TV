@@ -6,7 +6,7 @@ import vm from "node:vm";
 const suffix = process.env.SETTINGS_CHANNEL === "dev" ? ".dev" : "";
 
 test("module settings retain both proxy response protocols and bodyless HEAD detection", async () => {
-	const expected = JSON.parse(await readFile(`dist/iRingo.TV${suffix}.PreferencePanes.json`, "utf8"));
+	const expected = JSON.parse(await readFile(`dist/iRingo.TVKit${suffix}.PreferencePanes.json`, "utf8"));
 	const { version } = JSON.parse(await readFile("package.json", "utf8"));
 	assert.equal(expected.settings.some(field => field.id.endsWith(".Storage")), false);
 	const source = await readFile(`dist/config${suffix}.bundle.js`, "utf8");
@@ -32,7 +32,7 @@ test("module templates intercept only TV configuration and leave backing downloa
 			const line = template.split("\n").find(line => line.includes("nsringo\\.github\\.io") && line.includes("/api\\/TV"));
 			const pattern = line.startsWith("response if") ? line.match(/~= \/(.+)\/[a-z]* then/)[1] : line.includes("pattern=") ? line.match(/pattern=([^,]+)/)[1] : line.match(/(\^https[^ ]+)/)[1];
 			const regex = new RegExp(pattern);
-			assert.ok(regex.test("https://nsringo.github.io/api/TV?version=1"));
+			assert.ok(regex.test("https://nsringo.github.io/api/TVKit?version=1"));
 			for (const panel of ["Universal", "Composite", "Translate", "External", "API_Translate", "API_External", "YouTube", "Netflix", "Spotify"])
 				assert.equal(regex.test(`https://nsringo.github.io/api/${panel}`), false, `${platform}${suffix}: ${panel}`);
 			for (const [url] of template.matchAll(/https:\/\/[^\s"',)]+/g))
@@ -52,7 +52,7 @@ test("every preferences template independently routes configuration storage requ
 		for (const action of ["get", "set", "delete"])
 			for (const query of ["", "?version=1"])
 				assert.ok(regex.test(`https://nsringo.github.io/api/${action}${query}`), `${name}: ${action}${query}`);
-		for (const route of ["/api/TV", "/api/get/", "/preferences/", "/preferences/api/get"])
+		for (const route of ["/api/TVKit", "/api/get/", "/preferences/", "/preferences/api/get"])
 			assert.equal(regex.test(`https://nsringo.github.io${route}`), false, `${name}: ${route}`);
 		assert.ok(template.includes("https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js"), name);
 		if (/^(?:surge|shadowrocket|loon)/.test(name)) assert.match(line, /requires-body=1/);

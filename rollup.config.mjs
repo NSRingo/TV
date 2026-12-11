@@ -14,7 +14,7 @@ export function configAsset(suffix = "") {
 		resolveId(id) { if (id === "config") return "\0config"; },
 		async load(id) {
 			if (id !== "\0config") return;
-			const body = await readFile(`./dist/iRingo.TV${suffix}.PreferencePanes.json`, "utf8");
+			const body = await readFile(`./dist/iRingo.TVKit${suffix}.PreferencePanes.json`, "utf8");
 			const version = process.env.BUILD_VERSION || pkg.version || "dev";
 			return `const response = {status: 200, headers: {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-PreferencePanes-Version":${JSON.stringify(version)}}, body: $request.method === "HEAD" ? "" : ${JSON.stringify(body)}};\n$done(typeof $task === "undefined" ? {response} : {...response, status:"HTTP/1.1 200 OK"});\n`;
 		},

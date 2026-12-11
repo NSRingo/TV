@@ -20,6 +20,7 @@
   * 将 Egern 转换使用的 Puppeteer 固定为 `25.7.0`。
 
 ### ‼️ Breaking Changes
+  * 模块、包名与偏好面板标识统一为 TVKit，设置存储键改用 `@iRingo.TVKit.*`。
   * 旧 `Tabs`、标量 `Locale` 和全部 `CountryCode.*` 分类设置已停用，不执行迁移或兼容读取；请改用 `Brands` 与各 Brand 的 `Locale.*` 预设。
   * Lumen 使用 `Locale.Default`，不设独立品牌预设。
 

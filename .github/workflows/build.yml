@@ -81,17 +81,17 @@ jobs:
           PUPPETEER_CACHE_DIR: ${{ runner.temp }}/puppeteer
       - name: Verify Generated Modules
         run: |
-          test -s dist/iRingo.TV.sgmodule
-          test -s dist/iRingo.TV.plugin
-          test -s dist/iRingo.TV.snippet
-          test -s dist/iRingo.TV.stoverride
-          test -s dist/iRingo.TV.srmodule
-          test -s dist/iRingo.TV.yaml
-          test -s dist/iRingo.TV.Rewrite.sgmodule
-          test -s dist/iRingo.TV.Rewrite.lpx
-          test -s dist/iRingo.TV.Rewrite.srmodule
-          test -s dist/iRingo.TV.Rewrite.stoverride
-          test -s dist/iRingo.TV.Rewrite.yaml
+          test -s dist/iRingo.TVKit.sgmodule
+          test -s dist/iRingo.TVKit.plugin
+          test -s dist/iRingo.TVKit.snippet
+          test -s dist/iRingo.TVKit.stoverride
+          test -s dist/iRingo.TVKit.srmodule
+          test -s dist/iRingo.TVKit.yaml
+          test -s dist/iRingo.TVKit.Rewrite.sgmodule
+          test -s dist/iRingo.TVKit.Rewrite.lpx
+          test -s dist/iRingo.TVKit.Rewrite.srmodule
+          test -s dist/iRingo.TVKit.Rewrite.stoverride
+          test -s dist/iRingo.TVKit.Rewrite.yaml
           test -s template/boxjs.settings.json
       - name: Upload Modules
         uses: actions/upload-artifact@v7

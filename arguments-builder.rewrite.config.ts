@@ -16,24 +16,24 @@ export default defineConfig({
 	args: [endpoint],
 	output: {
 		surge: {
-			path: "./dist/iRingo.TV.Rewrite.sgmodule",
+			path: "./dist/iRingo.TVKit.Rewrite.sgmodule",
 			template: "./template/surge.rewrite.handlebars",
 			transformEgern: {
 				enable: true,
-				path: "./dist/iRingo.TV.Rewrite.yaml",
+				path: "./dist/iRingo.TVKit.Rewrite.yaml",
 			},
 		},
 		loon: {
-			path: "./dist/iRingo.TV.Rewrite.lpx",
+			path: "./dist/iRingo.TVKit.Rewrite.lpx",
 			template: "./template/loon.rewrite.handlebars",
 		},
 		customItems: [
 			{
-				path: "./dist/iRingo.TV.Rewrite.srmodule",
+				path: "./dist/iRingo.TVKit.Rewrite.srmodule",
 				template: "./template/shadowrocket.rewrite.handlebars",
 			},
 			{
-				path: "./dist/iRingo.TV.Rewrite.stoverride",
+				path: "./dist/iRingo.TVKit.Rewrite.stoverride",
 				template: "./template/stash.rewrite.handlebars",
 			},
 		],

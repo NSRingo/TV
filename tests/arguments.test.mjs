@@ -42,8 +42,8 @@ test("Default remains AUTO and Brand options inherit the shared preset map", () 
 		assert.equal(locale.options[0].key, "INHERIT");
 		assert.equal(locale.defaultValue, defaultValue);
 	}
-	const settings = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings");
-	assert.equal(settings.find(({ id }) => id === "@iRingo.TV.Settings.Locale.Default").val, "AUTO");
+	const settings = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TVKit.Settings");
+	assert.equal(settings.find(({ id }) => id === "@iRingo.TVKit.Settings.Locale.Default").val, "AUTO");
 });
 
 test("only dev exposes the MLB and Netflix locale presets with en-US as their default", () => {
@@ -56,11 +56,11 @@ test("only dev exposes the MLB and Netflix locale presets with en-US as their de
 			argsFull.some(({ key }) => key === `Locale.${brand}`),
 			false,
 		);
-		const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings").find(({ id }) => id === `@iRingo.TV.Settings.Locale.${brand}`);
+		const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TVKit.Settings").find(({ id }) => id === `@iRingo.TVKit.Settings.Locale.${brand}`);
 		assert.equal(setting.val, "en-US");
 		assert.equal(setting.type, "selects");
 		assert.equal(
-			new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings").some(({ id }) => id === `@iRingo.TV.Settings.Locale.${brand}`),
+			new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TVKit.Settings").some(({ id }) => id === `@iRingo.TVKit.Settings.Locale.${brand}`),
 			false,
 		);
 	}
@@ -71,18 +71,18 @@ test("Lumen search authentication is optional and exposed across all settings", 
 		const argument = config.args.find(({ key }) => key === "LumenKey");
 		assert.equal(argument.type, "string");
 		assert.equal(argument.defaultValue, "");
-		assert.equal(new ArgumentsBuilder({ args: config.args }).buildBoxJsSettings("@iRingo.TV.Settings").find(({ id }) => id.endsWith(".LumenKey")).val, "");
+		assert.equal(new ArgumentsBuilder({ args: config.args }).buildBoxJsSettings("@iRingo.TVKit.Settings").find(({ id }) => id.endsWith(".LumenKey")).val, "");
 	}
 });
 
 test("main BoxJs keys and defaults are generated from the main parameter set", () => {
-	const settings = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TV.Settings");
+	const settings = new ArgumentsBuilder({ args: argsFull }).buildBoxJsSettings("@iRingo.TVKit.Settings");
 	assert.equal(
 		settings.some(item => item.id.endsWith(".Storage")),
 		false,
 	);
 	assert.equal(
-		settings.every(item => item.id.startsWith("@iRingo.TV.Settings.")),
+		settings.every(item => item.id.startsWith("@iRingo.TVKit.Settings.")),
 		true,
 	);
 	assert.deepEqual(settings.find(item => item.id.endsWith(".Brands")).val, database.TV.Settings.Brands);
@@ -98,7 +98,7 @@ test("main BoxJs keys and defaults are generated from the main parameter set", (
 });
 
 test("argument-only Storage stays out of dev BoxJs", () => {
-	const devSettings = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TV.Settings");
+	const devSettings = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TVKit.Settings");
 	assert.equal(
 		devSettings.some(item => item.id.endsWith(".Storage")),
 		false,
@@ -120,7 +120,7 @@ test("dev offers MLB and Netflix while main omits them and both retire Tabs", ()
 			false,
 		);
 	for (const argumentsList of [argsFull, dev.args]) {
-		const settings = new ArgumentsBuilder({ args: argumentsList }).buildBoxJsSettings("@iRingo.TV.Settings");
+		const settings = new ArgumentsBuilder({ args: argumentsList }).buildBoxJsSettings("@iRingo.TVKit.Settings");
 		assert.equal(settings.find(({ id }) => id.endsWith(".Brands")).items.find(({ key }) => key === "MLS").label, "MLS（Major League Soccer）");
 		assert.equal(
 			settings.some(({ id }) => id.endsWith(".Tabs")),

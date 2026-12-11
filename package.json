@@ -1,7 +1,7 @@
 {
-	"name": "@nsringo/tv",
+	"name": "@nsringo/tvkit",
 	"organizationName": " iRingo",
-	"displayName": " iRingo: 📺 TV app",
+	"displayName": " iRingo: 📺 TVKit",
 	"description": "全面自定义「TV app」功能",
 	"homepage": "https://NSRingo.github.io/guide/apple-tv",
 	"openUrl": "https://nsringo.github.io/preferences/",
@@ -21,7 +21,7 @@
 	"type": "module",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/NSRingo/TV.git"
+		"url": "https://github.com/NSRingo/TVKit.git"
 	},
 	"directories": {
 		"example": "example"

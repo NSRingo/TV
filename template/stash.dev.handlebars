@@ -33,20 +33,20 @@ http:
       type: request
       require-body: true
       max-size: 65536
-    - match: ^https:\/\/nsringo\.github\.io\/api\/TV(?:\?.*)?$
-      name: 📺 TV.Config
+    - match: ^https:\/\/nsringo\.github\.io\/api\/TVKit(?:\?.*)?$
+      name: 📺 TVKit.Config
       type: request
       require-body: false
     - match: https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/
-      name: TV.request
+      name: TVKit.request
       type: request
       require-body: true
     - match: https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/
-      name: TV.response
+      name: TVKit.response
       type: response
       require-body: true
     - match: ^https?:\/\/umc-tempo-api\.apple\.com\/(v1|v2|v3)\/
-      name: TV.request
+      name: TVKit.request
       type: request
       require-body: true
 
@@ -54,12 +54,12 @@ script-providers:
   PreferencePanes.API:
     url: https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js
     interval: 86400
-  📺 TV.Config:
+  📺 TVKit.Config:
     url: https://gist.githubusercontent.com/VirgilClyne/fa7b08c6994b555b82b6d22df89f8a31/raw/config.dev.bundle.js
     interval: 86400
-  TV.request:
+  TVKit.request:
     url: https://gist.githubusercontent.com/VirgilClyne/fa7b08c6994b555b82b6d22df89f8a31/raw/request.dev.bundle.js
     interval: 86400
-  TV.response:
+  TVKit.response:
     url: https://gist.githubusercontent.com/VirgilClyne/fa7b08c6994b555b82b6d22df89f8a31/raw/response.dev.bundle.js
     interval: 86400

@@ -25,34 +25,34 @@ export default defineConfig({
 	output: {
 		dts: { isExported: true, path: "./src/types.d.ts" },
 		surge: {
-			path: "./dist/iRingo.TV.dev.sgmodule",
+			path: "./dist/iRingo.TVKit.dev.sgmodule",
 			template: "./template/surge.dev.handlebars",
 			transformEgern: {
 				enable: true,
-				path: "./dist/iRingo.TV.dev.yaml",
+				path: "./dist/iRingo.TVKit.dev.yaml",
 			},
 		},
 		loon: {
-			path: "./dist/iRingo.TV.dev.plugin",
+			path: "./dist/iRingo.TVKit.dev.plugin",
 			template: "./template/loon.dev.handlebars",
 		},
 		customItems: [
 			{
-				path: "./dist/iRingo.TV.dev.snippet",
+				path: "./dist/iRingo.TVKit.dev.snippet",
 				template: "./template/quantumultx.dev.handlebars",
 			},
 			{
-				path: "./dist/iRingo.TV.dev.stoverride",
+				path: "./dist/iRingo.TVKit.dev.stoverride",
 				template: "./template/stash.dev.handlebars",
 			},
 			{
-				path: "./dist/iRingo.TV.dev.srmodule",
+				path: "./dist/iRingo.TVKit.dev.srmodule",
 				template: "./template/shadowrocket.dev.handlebars",
 			},
 		],
 		boxjsSettings: {
-			path: "./dist/iRingo.TV.dev.boxjs.json",
-			scope: "@iRingo.TV.Settings",
+			path: "./dist/iRingo.TVKit.dev.boxjs.json",
+			scope: "@iRingo.TVKit.Settings",
 		},
 	},
 	args: devArgs,

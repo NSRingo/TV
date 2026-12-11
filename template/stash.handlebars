@@ -33,20 +33,20 @@ http:
       type: request
       require-body: true
       max-size: 65536
-    - match: ^https:\/\/nsringo\.github\.io\/api\/TV(?:\?.*)?$
-      name: 📺 TV.Config
+    - match: ^https:\/\/nsringo\.github\.io\/api\/TVKit(?:\?.*)?$
+      name: 📺 TVKit.Config
       type: request
       require-body: false
     - match: https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/
-      name: TV.request
+      name: TVKit.request
       type: request
       require-body: true
     - match: https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/
-      name: TV.response
+      name: TVKit.response
       type: response
       require-body: true
     - match: ^https?:\/\/umc-tempo-api\.apple\.com\/(v1|v2|v3)\/
-      name: TV.request
+      name: TVKit.request
       type: request
       require-body: true
 
@@ -54,12 +54,12 @@ script-providers:
   PreferencePanes.API:
     url: https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js
     interval: 86400
-  📺 TV.Config:
-    url: https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/config.bundle.js
+  📺 TVKit.Config:
+    url: https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/config.bundle.js
     interval: 86400
-  TV.request:
-    url: https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/request.bundle.js
+  TVKit.request:
+    url: https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/request.bundle.js
     interval: 86400
-  TV.response:
-    url: https://github.com/NSRingo/TV/releases/download/v{{@package 'version'}}/response.bundle.js
+  TVKit.response:
+    url: https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/response.bundle.js
     interval: 86400
