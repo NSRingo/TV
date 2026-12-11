@@ -663,7 +663,7 @@ export default class InjectBrand {
 							width: 1080,
 						},
 					},
-					supportsSeeAllView: false,
+					supportsSeeAllView: true,
 					title: "Sports",
 					url: "https://tv.apple.com/sports",
 				},
