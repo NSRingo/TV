@@ -25,4 +25,11 @@ for (const file of files) {
 		assert.equal(normalize(source), normalize(readFileSync(file.replace("dist/", "modules/"), "utf8")), `Rewrite module is out of sync: ${file}`);
 	}
 }
+if (mode === "dev")
+	for (const extension of ["sgmodule", "plugin", "snippet"]) {
+		const file = `dist/iRingo.TV.dev.${extension}`;
+		const source = readFileSync(file, "utf8");
+		assert.match(source, /X-PreferencePanes-Version[^\n]*dev\.[0-9a-f]{7}/, file);
+		assert.doesNotMatch(source, /X-PreferencePanes-Version[^\n]*undefined/, file);
+	}
 console.log(`Verified ${files.length} ${mode} artifacts`);

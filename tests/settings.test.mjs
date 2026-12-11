@@ -7,6 +7,7 @@ const suffix = process.env.SETTINGS_CHANNEL === "dev" ? ".dev" : "";
 
 test("module settings retain both proxy response protocols and bodyless HEAD detection", async () => {
 	const expected = JSON.parse(await readFile(`dist/iRingo.TV${suffix}.PreferencePanes.json`, "utf8"));
+	const { version } = JSON.parse(await readFile("package.json", "utf8"));
 	assert.equal(expected.settings.some(field => field.id.endsWith(".Storage")), false);
 	const source = await readFile(`dist/config${suffix}.bundle.js`, "utf8");
 	for (const method of ["GET", "HEAD"])
@@ -18,7 +19,7 @@ test("module settings retain both proxy response protocols and bodyless HEAD det
 				$done: response => { result = quantumult ? response : response.response; },
 			});
 			assert.equal(result.status, quantumult ? "HTTP/1.1 200 OK" : 200);
-			assert.ok(result.headers["X-PreferencePanes-Version"]);
+			assert.equal(result.headers["X-PreferencePanes-Version"], process.env.BUILD_VERSION || version || "dev");
 			if (method === "HEAD") assert.equal(result.body, "");
 			else assert.deepEqual(JSON.parse(result.body), expected);
 		}

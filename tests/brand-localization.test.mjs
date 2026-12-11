@@ -8,10 +8,8 @@ import { Request, RequestDev, Response, ResponseDev } from "./host.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("fixtures/brand-localization.json", import.meta.url)));
 const sports = JSON.parse(readFileSync(new URL("fixtures/us-f1-home.json", import.meta.url)));
-const sportsShell = JSON.parse(readFileSync(new URL("fixtures/us-sports-shell.json", import.meta.url)));
 const f1Id = "tvs.sbd.241000";
-const mlbId = "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2";
-const settings = { ...database.TV.Settings, Brands: [f1Id, "tvs.sbd.7000", mlbId, "tvs.sbd.lumen"] };
+const settings = { ...database.TV.Settings, Brands: [f1Id, "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen"] };
 const context = { pfm: "ipad", settings };
 const sportsTitles = {
 	"en-US": "Explore F1, MLS, and MLB",
@@ -60,7 +58,7 @@ for (const sample of fixture.samples) {
 		});
 	}
 
-	test(`${sample.locale}: Sports profile localizes F1 cards, keeps its navigation header and preserves existing cards`, () => {
+	test(`${sample.locale}: F1 cards and the known English sports header localize while existing cards are preserved`, () => {
 		const options = { ...context, locale: sample.locale };
 		const injector = new InjectBrand({ settings });
 		for (const [method, shelf] of [
@@ -72,24 +70,15 @@ for (const sample of fixture.samples) {
 			assert.equal(shelf.items.find(({ id }) => id === f1Id).title, f1.title);
 			assert.equal(body.data.channels[f1Id].title, f1.title);
 		}
-		const state = structuredClone(sports.body.data.canvas.shelves[0]);
-		state.items = state.items.filter(({ id }) => id !== f1Id);
-		const existing = [...state.items];
-		const shelves = [state];
-		injector.InjectSports(shelves, {}, options);
-		const shelf = shelves[0];
-		assert.equal(shelf.id, sportsShell.id);
-		assert.equal(shelf.displayType, sportsShell.displayType);
-		assert.deepEqual(shelf.header, sportsShell.header);
+		const shelf = structuredClone(sports.body.data.canvas.shelves[0]);
+		shelf.items = shelf.items.filter(({ id }) => id !== f1Id);
+		const before = structuredClone(shelf);
+		before.header.title = sportsTitles[sample.locale];
+		injector.InjectSports([shelf], {}, options);
 		assert.equal(shelf.items.find(({ id }) => id === f1Id).title, f1.title);
-		assert.equal(shelf.items.length, 3);
-		for (const item of existing)
-			assert.equal(
-				shelf.items.find(({ id }) => id === item.id),
-				item,
-			);
+		assert.deepEqual({ ...shelf, items: shelf.items.filter(({ id }) => id !== f1Id) }, before);
 		const once = structuredClone(shelf);
-		injector.InjectSports(shelves, {}, options);
+		injector.InjectSports([shelf], {}, options);
 		assert.deepEqual(shelf, once);
 		const channels = structuredClone(sports.body.data.channels);
 		const original = channels[f1Id];
@@ -98,33 +87,14 @@ for (const sample of fixture.samples) {
 		assert.deepEqual(channels[f1Id], sports.body.data.channels[f1Id]);
 	});
 
-	test(`${sample.locale}: supplementary Sports profile keeps its navigation header and localizes card names`, () => {
+	test(`${sample.locale}: supplementary sports brick localizes its header and captured card names`, () => {
 		const options = { ...context, locale: sample.locale };
 		const shelves = [{ id: "uts.col.home-popular-movies", items: [] }];
 		new InjectBrand({ settings }).InjectSports(shelves, {}, options);
 		const shelf = shelves[0];
-		assert.equal(shelf.displayType, sportsShell.displayType);
-		assert.deepEqual(shelf.header, sportsShell.header);
-		assert.deepEqual(
-			shelf.items.map(({ id }) => id),
-			[f1Id, "tvs.sbd.7000"],
-		);
-		assert.equal(shelf.items.find(({ id }) => id === f1Id).title, f1.title);
-	});
-
-	test(`${sample.locale}: MLB alone retains the supplementary sports brick and its localized header`, () => {
-		const brickSettings = { ...settings, Brands: [mlbId] };
-		const options = { ...context, locale: sample.locale, settings: brickSettings };
-		const shelves = [{ id: "uts.col.home-popular-movies", items: [] }];
-		new InjectBrand({ settings: brickSettings }).InjectSports(shelves, {}, options);
-		const shelf = shelves[0];
-		assert.equal(shelf.displayType, "brick");
 		assert.equal(shelf.header.title, sportsTitles[sample.locale]);
-		assert.deepEqual(
-			shelf.items.map(({ id }) => id),
-			[mlbId],
-		);
-		for (const item of (sample.sportsShelf.items ?? []).filter(({ id }) => id === mlbId)) assert.equal(shelf.items[0].title, item.title);
+		assert.equal(shelf.items.find(({ id }) => id === f1Id).title, f1.title);
+		for (const item of sample.sportsShelf.items ?? []) assert.equal(shelf.items.find(({ id }) => id === item.id).title, item.title);
 	});
 
 	test(`${sample.locale}: search BR uses the shared label and preserves existing localized headers`, async t => {

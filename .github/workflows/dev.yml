@@ -16,6 +16,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+      - name: Set Development Version
+        run: echo "BUILD_VERSION=dev.$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
       - name: Setup Node and Dependencies
         uses: ./.github/actions/setup-node
         with:
@@ -48,6 +50,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+      - name: Set Development Version
+        run: echo "BUILD_VERSION=dev.$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
       - name: Setup Node and Dependencies
         uses: ./.github/actions/setup-node
         with:

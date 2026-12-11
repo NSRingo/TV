@@ -100,8 +100,7 @@ export default class InjectBrand {
 
 	/**
 	 * 服务身份、原生 tab 和各场景素材；所有功能选择直接使用 ID。
-	 * 苹果品牌及搜索素材来自美服搜索落地页；F1/MLS 首页素材来自原站体育导航行。
-	 * Apple brand and search artwork comes from US Search Landing; F1/MLS Home artwork comes from the native sports navigation shelf.
+	 * 苹果品牌及搜索素材来自美服搜索落地页；F1/MLS 首页素材来自原站体育 brick。
 	 * @type {{ChannelsAndApps: Object, appleOrder: string[], brands: BrandConfig[], epicShowcase: Object, profiles: {Sports: Object}, bricks: Object[]}}
 	 */
 	#Config = {
@@ -637,7 +636,7 @@ export default class InjectBrand {
 					maxAge: 300,
 					type: "RefreshWithInterval",
 				},
-				displayType: "epicShowcase",
+				displayType: "sportsCardLockup",
 				header: {
 					entity: {
 						id: "edt.root.tahoma_sports",
@@ -663,11 +662,11 @@ export default class InjectBrand {
 							width: 1080,
 						},
 					},
-					supportsSeeAllView: true,
+					supportsSeeAllView: false,
 					title: "Sports",
 					url: "https://tv.apple.com/sports",
 				},
-				id: "uts.col.tv-plus-sports-nav",
+				id: "uts.col.PersonalizedLiveSports",
 				items: [],
 				url: "https://tv.apple.com/us/collection/sports/uts.col.PersonalizedLiveSports?ctx_root=tahoma_watchnow&ctx_cvs=uts.tcvs.home-canvas&ctx_proot=tahoma_watchnow&ctx_shelf=uts.shlf.gen.LiveSports",
 			},
@@ -914,10 +913,8 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * F1/MLS 任一启用时使用官方 Sports 空壳承载当前品牌卡片；仅启用 MLB 时使用旧 brick。
-	 * Use the native Sports shell for the current brand cards when F1 or MLS is enabled, falling back to the legacy brick for MLB alone.
-	 * 原位更新已有体育行或在热门电影前插入。
-	 * Update an existing sports shelf in place or insert it before popular movies.
+	 * 按 MLB 选择使用旧 brick，否则为 F1/MLS 使用当前 epicShowcase；原位更新已有体育行或在热门电影前插入。
+	 * Use the legacy brick when MLB is selected, otherwise use the current epicShowcase for F1/MLS, updating an existing sports shelf or inserting before popular movies.
 	 * @param {Object[]} shelves - 原响应的 `body.data.canvas.shelves` 数组，由调用方确认存在。
 	 * @param {Record<string, Object>} channels - 原响应的 `body.data.channels` 字典，由调用方确认存在或初始化。
 	 * @param {BrandContext} options - 本次请求上下文；settings.Brands 仅控制补入，已有卡片保留 / Request context; brand selection only supplements missing cards.
@@ -925,14 +922,12 @@ export default class InjectBrand {
 	 */
 	InjectSports(shelves, channels, options) {
 		let config;
-		let profile;
 		switch (true) {
-			case options.settings.Brands.includes("tvs.sbd.241000") || options.settings.Brands.includes("tvs.sbd.7000"):
-				profile = this.#Config.profiles.Sports;
-				config = { ...this.#Config.epicShowcase, ...profile, items: this.#Config.epicShowcase.items };
-				break;
 			case options.settings.Brands.includes("edt.item.62327df1-6874-470e-98b2-a5bbeac509a2"):
 				config = this.#Config.bricks[0];
+				break;
+			case options.settings.Brands.includes("tvs.sbd.241000") || options.settings.Brands.includes("tvs.sbd.7000"):
+				config = this.#Config.epicShowcase;
 				break;
 		}
 		switch (config) {
@@ -948,7 +943,7 @@ export default class InjectBrand {
 					case -1:
 						break;
 					default: {
-						const shelf = this.#BuildShelf(config, options, state, ["header.title"], Boolean(profile));
+						const shelf = this.#BuildShelf(config, options, state);
 						switch (shelf.items.length) {
 							case 0:
 								break;
@@ -1240,14 +1235,13 @@ export default class InjectBrand {
 	 * 按原生顺序补入启用的 Brand/Room 卡片；同模板保留原行，切换模板时继承原有卡片。
 	 * Supplement enabled Brand/Room cards in native order, preserving the existing shelf for the same template and retaining its cards when switching templates.
 	 * @private
-	 * @param {Object} config - #Config.epicShowcase 与 profiles.Sports 的合并模板、#Config.bricks 或频道 section / Template merging #Config.epicShowcase with profiles.Sports, or one from #Config.bricks or a channel section.
+	 * @param {Object} config - #Config.epicShowcase、#Config.bricks 或频道 section 的原站模板 / Original template from #Config.epicShowcase, #Config.bricks or a channel section.
 	 * @param {BrandContext} options - 本次语言与品牌选择 / Locale and brand selection for this response.
 	 * @param {Object} [state] - 任一已知模板的已有对象；切换时仅继承其 items / Existing object in any known template; only its items are inherited when switching.
 	 * @param {string[]} [localizationPaths=["header.title"]] - 需要本地化的字段路径 / Field paths to localize.
-	 * @param {boolean} [replaceHeader=false] - 同 ID 时也用配置替换 header；保留行、卡片及其他状态 / Replace the header from config even for the same ID while retaining the shelf, cards and other state.
 	 * @returns {Object} 原位补齐的已有对象或新建对象；全关时不添加卡片 / Existing object supplemented in place or a new object; no cards are added when all brands are disabled.
 	 */
-	#BuildShelf(config, { locale, settings }, state, localizationPaths = ["header.title"], replaceHeader = false) {
+	#BuildShelf(config, { locale, settings }, state, localizationPaths = ["header.title"]) {
 		let shelf;
 		switch (state?.id === config.id) {
 			case true:
@@ -1255,25 +1249,19 @@ export default class InjectBrand {
 				break;
 			default:
 				shelf = { ...config, items: [...(state?.items ?? [])] };
+				switch (config.header) {
+					case undefined:
+						break;
+					default:
+						shelf.header = { ...config.header };
+						break;
+				}
 				switch (config.cachingPolicy) {
 					case undefined:
 						break;
 					default:
 						shelf.cachingPolicy = { ...config.cachingPolicy };
 						break;
-				}
-				break;
-		}
-		switch (config.header) {
-			case undefined:
-				break;
-			default:
-				if (shelf !== state || replaceHeader) {
-					shelf.header = {
-						...config.header,
-						...(config.header.entity ? { entity: { ...config.header.entity, ...(config.header.entity.image ? { image: { ...config.header.entity.image } } : {}) } } : {}),
-						...(config.header.images ? { images: Object.fromEntries(Object.entries(config.header.images).map(([key, image]) => [key, { ...image }])) } : {}),
-					};
 				}
 				break;
 		}
