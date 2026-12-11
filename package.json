@@ -52,19 +52,19 @@
 		"iOS >= 15"
 	],
 	"devDependencies": {
-		"@biomejs/biome": "^2.5.11",
-		"@nsnanocat/arguments-builder": "^1.8.6",
-		"@rollup/plugin-node-resolve": "^16.0.3",
-		"@rollup/plugin-terser": "^1.0.0",
+		"@biomejs/biome": "^2.6.10",
+		"@nsnanocat/arguments-builder": "^1.8.7",
+		"@rollup/plugin-node-resolve": "^16.1.0",
+		"@rollup/plugin-terser": "^1.1.0",
 		"npm-run-all": "^4.1.5",
-		"rollup": "^4.63.1",
-		"typescript": "^6.0.3",
-		"wrangler": "^4.127.1"
+		"rollup": "^4.70.2",
+		"typescript": "^7.0.2",
+		"wrangler": "^4.173.1"
 	},
 	"dependencies": {
 		"@nsnanocat/url": "^1.2.6",
 		"@nsnanocat/util": "^2.7.8",
-		"hono": "^4.13.5"
+		"hono": "^5.0.1"
 	},
 	"systemVersion": 15,
 	"overrides": {

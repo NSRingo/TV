@@ -13,10 +13,10 @@
   * 修复搜索已有品牌入口被重新置顶的问题，保留原有位置。
 
 ### 🔣 Dependencies
-  * 更新 `@nsnanocat/url` 至 `1.2.6`、`@nsnanocat/util` 至 `2.7.8`，新增 Hono `4.13.5`。
+  * 更新 `@nsnanocat/url` 至 `1.2.6`、`@nsnanocat/util` 至 `2.7.8`，新增 Hono `5.0.1`。
   * 参数构造器由 `@iringo/arguments-builder` `1.8.5` 迁移至 `@nsnanocat/arguments-builder` `1.8.7`。
-  * 构建工具由 Rspack `1.1.8` 与 `node-polyfill-webpack-plugin` `4.1.0` 迁移至 Rollup `4.63.1`，新增 `@rollup/plugin-node-resolve` `16.0.3` 和 `@rollup/plugin-terser` `1.0.0`。
-  * 新增 Biome `2.5.11`、`npm-run-all` `4.1.5`、TypeScript `6.0.3` 和 Wrangler `4.127.1` 开发依赖。
+  * 构建工具由 Rspack `1.1.8` 与 `node-polyfill-webpack-plugin` `4.1.0` 迁移至 Rollup `4.70.2`，新增 `@rollup/plugin-node-resolve` `16.1.0` 和 `@rollup/plugin-terser` `1.1.0`。
+  * 新增 Biome `2.6.10`、`npm-run-all` `4.1.5`、TypeScript `7.0.2` 和 Wrangler `4.173.1` 开发依赖。
   * 将 Egern 转换使用的 Puppeteer 固定为 `25.7.0`。
 
 ### ‼️ Breaking Changes
