@@ -8,6 +8,7 @@ import { Request, RequestDev, Response, ResponseDev } from "./host.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("fixtures/brand-localization.json", import.meta.url)));
 const sports = JSON.parse(readFileSync(new URL("fixtures/us-f1-home.json", import.meta.url)));
+const sportsShell = JSON.parse(readFileSync(new URL("fixtures/us-sports-shell.json", import.meta.url)));
 const f1Id = "tvs.sbd.241000";
 const mlbId = "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2";
 const settings = { ...database.TV.Settings, Brands: [f1Id, "tvs.sbd.7000", mlbId, "tvs.sbd.lumen"] };
@@ -77,9 +78,9 @@ for (const sample of fixture.samples) {
 		const shelves = [state];
 		injector.InjectSports(shelves, {}, options);
 		const shelf = shelves[0];
-		assert.equal(shelf.id, "uts.col.tv-plus-sports-nav");
-		assert.equal(shelf.displayType, "epicShowcase");
-		assert.deepEqual(shelf.header, { title: "Sports", url: "https://tv.apple.com/sports", supportsSeeAllView: false });
+		assert.equal(shelf.id, sportsShell.id);
+		assert.equal(shelf.displayType, sportsShell.displayType);
+		assert.deepEqual(shelf.header, sportsShell.header);
 		assert.equal(shelf.items.find(({ id }) => id === f1Id).title, f1.title);
 		assert.equal(shelf.items.length, 3);
 		for (const item of existing)
@@ -102,8 +103,8 @@ for (const sample of fixture.samples) {
 		const shelves = [{ id: "uts.col.home-popular-movies", items: [] }];
 		new InjectBrand({ settings }).InjectSports(shelves, {}, options);
 		const shelf = shelves[0];
-		assert.equal(shelf.displayType, "epicShowcase");
-		assert.deepEqual(shelf.header, { title: "Sports", url: "https://tv.apple.com/sports", supportsSeeAllView: false });
+		assert.equal(shelf.displayType, sportsShell.displayType);
+		assert.deepEqual(shelf.header, sportsShell.header);
 		assert.deepEqual(
 			shelf.items.map(({ id }) => id),
 			[f1Id, "tvs.sbd.7000"],

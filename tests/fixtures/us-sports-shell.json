@@ -1,0 +1,40 @@
+{
+	"cachingPolicy": {
+		"cache": true,
+		"maxAge": 300,
+		"type": "RefreshWithInterval"
+	},
+	"displayType": "sportsCardLockup",
+	"header": {
+		"entity": {
+			"id": "edt.root.tahoma_sports",
+			"image": {
+				"height": 1080,
+				"isP3": false,
+				"joeColor": "b:rgb(0,68,3) p:rgb(192,225,192) s:rgb(168,219,170) t:rgb(153,194,154) q:rgb(135,189,136)",
+				"supportsLayeredImage": false,
+				"url": "https://is1-ssl.mzstatic.com/image/thumb/Features211/v4/28/74/6c/28746c1c-7cc5-578d-660c-afafd8fd4c1d/0a580938-33a7-46f0-a5a4-b9934ad8486f.png/{w}x{h}.{f}",
+				"width": 1080
+			},
+			"title": "Explore All Sports",
+			"url": "https://tv.apple.com/sports"
+		},
+		"entityType": "Root",
+		"images": {
+			"headerImage": {
+				"height": 1080,
+				"isP3": false,
+				"joeColor": "b:rgb(0,68,3) p:rgb(192,225,192) s:rgb(168,219,170) t:rgb(153,194,154) q:rgb(135,189,136)",
+				"supportsLayeredImage": false,
+				"url": "https://is1-ssl.mzstatic.com/image/thumb/Features211/v4/28/74/6c/28746c1c-7cc5-578d-660c-afafd8fd4c1d/0a580938-33a7-46f0-a5a4-b9934ad8486f.png/{w}x{h}.{f}",
+				"width": 1080
+			}
+		},
+		"supportsSeeAllView": false,
+		"title": "Sports",
+		"url": "https://tv.apple.com/sports"
+	},
+	"id": "uts.col.PersonalizedLiveSports",
+	"items": [],
+	"url": "https://tv.apple.com/us/collection/sports/uts.col.PersonalizedLiveSports?ctx_root=tahoma_watchnow&ctx_cvs=uts.tcvs.home-canvas&ctx_proot=tahoma_watchnow&ctx_shelf=uts.shlf.gen.LiveSports"
+}

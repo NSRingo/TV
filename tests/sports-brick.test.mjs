@@ -8,13 +8,14 @@ import { Response, ResponseDev } from "./host.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("fixtures/us-f1-home.json", import.meta.url)));
 const epic = JSON.parse(readFileSync(new URL("fixtures/us-sports-nav.json", import.meta.url)));
+const shell = JSON.parse(readFileSync(new URL("fixtures/us-sports-shell.json", import.meta.url)));
 const official = fixture.body.data.canvas.shelves[0];
 const ids = official.items.map(({ id }) => id);
 const anchorId = "uts.col.home-popular-movies";
 const options = { pfm: "iphone", settings: { ...database.TV.Settings, Brands: ids } };
 const brickOptions = { ...options, settings: { ...options.settings, Brands: [ids[2]] } };
-const sportsHeader = { title: "Sports", url: "https://tv.apple.com/sports", supportsSeeAllView: false };
-const hybrid = { ...epic, header: sportsHeader };
+const sportsHeader = shell.header;
+const hybrid = { ...shell, items: epic.items };
 Console.logLevel = "OFF";
 
 test("sports brick preserves existing row, cards, unknown entries and brand state by reference", () => {
@@ -44,12 +45,14 @@ for (const missing of ids.slice(0, 2)) {
 		shelf.items = shelf.items.filter(({ id }) => id !== missing);
 		const kept = [...shelf.items];
 		const channels = {};
-		new InjectBrand(options).InjectSports([shelf], channels, options);
-		assert.deepEqual(shelf.header, sportsHeader);
-		assert.deepEqual(shelf.items, epic.items);
+		const shelves = [shelf];
+		new InjectBrand(options).InjectSports(shelves, channels, options);
+		const actual = shelves[0];
+		assert.deepEqual(actual.header, sportsHeader);
+		assert.deepEqual(actual.items, epic.items);
 		for (const item of kept)
 			assert.equal(
-				shelf.items.find(({ id }) => id === item.id),
+				actual.items.find(({ id }) => id === item.id),
 				item,
 			);
 		assert.deepEqual(Object.keys(channels), ids.slice(0, 2));
@@ -77,7 +80,7 @@ for (const id of ids) {
 		const selected = { ...options.settings, Brands: [id] };
 		new InjectBrand({ settings: selected }).InjectSports(shelves, channels, { ...options, settings: selected });
 		assert.equal(shelves.length, 2);
-		assert.equal(shelves[0].id, id === ids[2] ? official.id : epic.id);
+		assert.equal(shelves[0].id, id === ids[2] ? official.id : shell.id);
 		assert.deepEqual(shelves[0].header, id === ids[2] ? official.header : sportsHeader);
 		assert.equal(shelves[1].id, anchorId);
 		assert.deepEqual(
@@ -134,7 +137,7 @@ test("one injector keeps the Sports profile independent across responses", () =>
 	assert.deepEqual(second, once);
 });
 
-test("F1 and MLS without MLB create the current epicShowcase before popular movies", () => {
+test("F1 and MLS without MLB create the native Sports shell before popular movies", () => {
 	const settings = { ...options.settings, Brands: ids.slice(0, 2) };
 	const before = { id: "before", items: [] };
 	const anchor = { id: anchorId, items: [] };
@@ -147,8 +150,8 @@ test("F1 and MLS without MLB create the current epicShowcase before popular movi
 	assert.deepEqual(Object.keys(channels), ids.slice(0, 2));
 });
 
-test("existing epicShowcase preserves its row, cards, unknown fields and state by reference", () => {
-	const shelf = structuredClone(epic);
+test("existing Sports shell preserves its row, cards, unknown fields and state by reference", () => {
+	const shelf = { ...structuredClone(shell), items: structuredClone(epic.items) };
 	shelf.custom = { keep: true };
 	shelf.nextToken = "shelf-token";
 	const extra = { id: "other", type: "Movie" };
@@ -161,10 +164,14 @@ test("existing epicShowcase preserves its row, cards, unknown fields and state b
 	new InjectBrand({ settings }).InjectSports(shelves, {}, { ...options, settings });
 	assert.equal(shelves[0], shelf);
 	assert.deepEqual(shelf, before);
-	for (const [index, item] of items.entries()) assert.equal(shelf.items[index], item);
+	for (const item of items)
+		assert.equal(
+			shelf.items.find(({ id }) => id === item.id),
+			item,
+		);
 });
 
-test("switching between epicShowcase and brick replaces only the framework and retains every existing card", () => {
+test("switching between the Sports shell and brick replaces only the framework and retains every existing card", () => {
 	const epicState = structuredClone(epic);
 	const epicItems = [...epicState.items];
 	const before = { id: "before", items: [] };
@@ -182,8 +189,8 @@ test("switching between epicShowcase and brick replaces only the framework and r
 	const brickItems = [...shelves[1].items];
 	const settings = { ...options.settings, Brands: ids.slice(0, 2) };
 	new InjectBrand({ settings }).InjectSports(shelves, channels, { ...options, settings });
-	assert.equal(shelves[1].id, epic.id);
-	assert.equal(shelves[1].displayType, "epicShowcase");
+	assert.equal(shelves[1].id, shell.id);
+	assert.equal(shelves[1].displayType, "sportsCardLockup");
 	assert.deepEqual(shelves[1].header, sportsHeader);
 	assert.equal(shelves[1].items.length, 3);
 	for (const [index, item] of brickItems.entries()) assert.equal(shelves[1].items[index], item);
@@ -194,12 +201,14 @@ test("switching between epicShowcase and brick replaces only the framework and r
 	assert.deepEqual(shelves[2], anchor);
 });
 
-test("one injector keeps the epicShowcase template independent across responses", () => {
+test("one injector keeps the Sports shell independent across responses", () => {
 	const settings = { ...options.settings, Brands: ids.slice(0, 2) };
 	const injector = new InjectBrand({ settings });
 	const first = [{ id: anchorId, items: [] }];
 	injector.InjectSports(first, {}, { ...options, settings });
 	first[0].header.title = "changed";
+	first[0].header.entity.image.width = 1;
+	first[0].header.images.headerImage.width = 1;
 	first[0].cachingPolicy.cache = false;
 	first[0].items[0].images.shelfItemImage.width = 1;
 	first[0].items[0].intents.push("changed");
@@ -228,7 +237,7 @@ for (const [variant, processResponse] of [
 	});
 
 	for (const path of ["/uts/v3/canvases/Roots/watchNow", "/uts/v3/canvases/Roots/tahoma_watchnow", "/uts/v3/canvases/roots/tahoma_watchnow"]) {
-		test(`${variant}: Watch Now uses epicShowcase at its native anchor through ${path}`, async t => {
+		test(`${variant}: Watch Now uses the Sports shell at its native anchor through ${path}`, async t => {
 			t.mock.method(Storage, "getItem", () => ({}));
 			for (const pfm of ["iphone", "ipad", "atv", "desktop"]) {
 				const body = {
@@ -247,7 +256,7 @@ for (const [variant, processResponse] of [
 				const actual = JSON.parse(response.body);
 				assert.deepEqual(
 					actual.data.canvas.shelves.map(({ id }) => id),
-					["before", epic.id, anchorId],
+					["before", shell.id, anchorId],
 				);
 				assert.deepEqual(actual.data.canvas.shelves[0], body.data.canvas.shelves[0]);
 				assert.deepEqual(actual.data.canvas.shelves[2], body.data.canvas.shelves[1]);
@@ -256,7 +265,7 @@ for (const [variant, processResponse] of [
 					actual.data.canvas.shelves[1].items.map(({ id }) => id),
 					ids.slice(0, 2),
 				);
-				assert.equal(actual.data.canvas.shelves[1].displayType, "epicShowcase");
+				assert.equal(actual.data.canvas.shelves[1].displayType, "sportsCardLockup");
 				assert.deepEqual(actual.data.canvas.shelves[1].header, sportsHeader);
 				assert.equal(actual.data.canvas.shelves[1].items[0].flavorType, "Flavor_D");
 				assert.equal(actual.data.channels[ids[2]], undefined);

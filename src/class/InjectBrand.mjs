@@ -632,11 +632,44 @@ export default class InjectBrand {
 		},
 		profiles: {
 			Sports: {
+				cachingPolicy: {
+					cache: true,
+					maxAge: 300,
+					type: "RefreshWithInterval",
+				},
+				displayType: "sportsCardLockup",
 				header: {
+					entity: {
+						id: "edt.root.tahoma_sports",
+						image: {
+							height: 1080,
+							isP3: false,
+							joeColor: "b:rgb(0,68,3) p:rgb(192,225,192) s:rgb(168,219,170) t:rgb(153,194,154) q:rgb(135,189,136)",
+							supportsLayeredImage: false,
+							url: "https://is1-ssl.mzstatic.com/image/thumb/Features211/v4/28/74/6c/28746c1c-7cc5-578d-660c-afafd8fd4c1d/0a580938-33a7-46f0-a5a4-b9934ad8486f.png/{w}x{h}.{f}",
+							width: 1080,
+						},
+						title: "Explore All Sports",
+						url: "https://tv.apple.com/sports",
+					},
+					entityType: "Root",
+					images: {
+						headerImage: {
+							height: 1080,
+							isP3: false,
+							joeColor: "b:rgb(0,68,3) p:rgb(192,225,192) s:rgb(168,219,170) t:rgb(153,194,154) q:rgb(135,189,136)",
+							supportsLayeredImage: false,
+							url: "https://is1-ssl.mzstatic.com/image/thumb/Features211/v4/28/74/6c/28746c1c-7cc5-578d-660c-afafd8fd4c1d/0a580938-33a7-46f0-a5a4-b9934ad8486f.png/{w}x{h}.{f}",
+							width: 1080,
+						},
+					},
+					supportsSeeAllView: false,
 					title: "Sports",
 					url: "https://tv.apple.com/sports",
-					supportsSeeAllView: false,
 				},
+				id: "uts.col.PersonalizedLiveSports",
+				items: [],
+				url: "https://tv.apple.com/us/collection/sports/uts.col.PersonalizedLiveSports?ctx_root=tahoma_watchnow&ctx_cvs=uts.tcvs.home-canvas&ctx_proot=tahoma_watchnow&ctx_shelf=uts.shlf.gen.LiveSports",
 			},
 		},
 		bricks: [
@@ -881,8 +914,8 @@ export default class InjectBrand {
 	}
 
 	/**
-	 * F1/MLS 任一启用时使用带 Sports 导航 header 的当前 epicShowcase；仅启用 MLB 时使用旧 brick。
-	 * Use the current epicShowcase with the Sports navigation header when F1 or MLS is enabled, falling back to the legacy brick for MLB alone.
+	 * F1/MLS 任一启用时使用官方 Sports 空壳承载当前品牌卡片；仅启用 MLB 时使用旧 brick。
+	 * Use the native Sports shell for the current brand cards when F1 or MLS is enabled, falling back to the legacy brick for MLB alone.
 	 * 原位更新已有体育行或在热门电影前插入。
 	 * Update an existing sports shelf in place or insert it before popular movies.
 	 * @param {Object[]} shelves - 原响应的 `body.data.canvas.shelves` 数组，由调用方确认存在。
@@ -892,11 +925,9 @@ export default class InjectBrand {
 	 */
 	InjectSports(shelves, channels, options) {
 		let config;
-		let profile;
 		switch (true) {
 			case options.settings.Brands.includes("tvs.sbd.241000") || options.settings.Brands.includes("tvs.sbd.7000"):
-				profile = this.#Config.profiles.Sports;
-				config = { ...this.#Config.epicShowcase, ...profile };
+				config = { ...this.#Config.epicShowcase, ...this.#Config.profiles.Sports, items: this.#Config.epicShowcase.items };
 				break;
 			case options.settings.Brands.includes("edt.item.62327df1-6874-470e-98b2-a5bbeac509a2"):
 				config = this.#Config.bricks[0];
@@ -916,9 +947,6 @@ export default class InjectBrand {
 						break;
 					default: {
 						const shelf = this.#BuildShelf(config, options, state);
-						// Sports profile 必须覆盖官方同 ID 行的原 header。
-						// The Sports profile must replace the original header on an official shelf with the same ID.
-						if (profile) shelf.header = { ...profile.header };
 						switch (shelf.items.length) {
 							case 0:
 								break;
@@ -1228,7 +1256,11 @@ export default class InjectBrand {
 					case undefined:
 						break;
 					default:
-						shelf.header = { ...config.header };
+						shelf.header = {
+							...config.header,
+							...(config.header.entity ? { entity: { ...config.header.entity, ...(config.header.entity.image ? { image: { ...config.header.entity.image } } : {}) } } : {}),
+							...(config.header.images ? { images: Object.fromEntries(Object.entries(config.header.images).map(([key, image]) => [key, { ...image }])) } : {}),
+						};
 						break;
 				}
 				switch (config.cachingPolicy) {
