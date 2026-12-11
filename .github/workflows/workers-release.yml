@@ -20,4 +20,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --minify -c wrangler.workers.jsonc
-          wranglerVersion: "4.127.1"
+          wranglerVersion: "4.173.1"
