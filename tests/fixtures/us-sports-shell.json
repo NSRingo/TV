@@ -4,7 +4,7 @@
 		"maxAge": 300,
 		"type": "RefreshWithInterval"
 	},
-	"displayType": "sportsCardLockup",
+	"displayType": "epicShowcase",
 	"header": {
 		"entity": {
 			"id": "edt.root.tahoma_sports",
@@ -34,7 +34,7 @@
 		"title": "Sports",
 		"url": "https://tv.apple.com/sports"
 	},
-	"id": "uts.col.PersonalizedLiveSports",
+	"id": "uts.col.tv-plus-sports-nav",
 	"items": [],
 	"url": "https://tv.apple.com/us/collection/sports/uts.col.PersonalizedLiveSports?ctx_root=tahoma_watchnow&ctx_cvs=uts.tcvs.home-canvas&ctx_proot=tahoma_watchnow&ctx_shelf=uts.shlf.gen.LiveSports"
 }

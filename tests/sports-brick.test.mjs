@@ -190,7 +190,7 @@ test("switching between the Sports shell and brick replaces only the framework a
 	const settings = { ...options.settings, Brands: ids.slice(0, 2) };
 	new InjectBrand({ settings }).InjectSports(shelves, channels, { ...options, settings });
 	assert.equal(shelves[1].id, shell.id);
-	assert.equal(shelves[1].displayType, "sportsCardLockup");
+	assert.equal(shelves[1].displayType, "epicShowcase");
 	assert.deepEqual(shelves[1].header, sportsHeader);
 	assert.equal(shelves[1].items.length, 3);
 	for (const [index, item] of brickItems.entries()) assert.equal(shelves[1].items[index], item);
@@ -265,7 +265,7 @@ for (const [variant, processResponse] of [
 					actual.data.canvas.shelves[1].items.map(({ id }) => id),
 					ids.slice(0, 2),
 				);
-				assert.equal(actual.data.canvas.shelves[1].displayType, "sportsCardLockup");
+				assert.equal(actual.data.canvas.shelves[1].displayType, "epicShowcase");
 				assert.deepEqual(actual.data.canvas.shelves[1].header, sportsHeader);
 				assert.equal(actual.data.canvas.shelves[1].items[0].flavorType, "Flavor_D");
 				assert.equal(actual.data.channels[ids[2]], undefined);

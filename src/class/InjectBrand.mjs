@@ -637,7 +637,7 @@ export default class InjectBrand {
 					maxAge: 300,
 					type: "RefreshWithInterval",
 				},
-				displayType: "sportsCardLockup",
+				displayType: "epicShowcase",
 				header: {
 					entity: {
 						id: "edt.root.tahoma_sports",
@@ -667,7 +667,7 @@ export default class InjectBrand {
 					title: "Sports",
 					url: "https://tv.apple.com/sports",
 				},
-				id: "uts.col.PersonalizedLiveSports",
+				id: "uts.col.tv-plus-sports-nav",
 				items: [],
 				url: "https://tv.apple.com/us/collection/sports/uts.col.PersonalizedLiveSports?ctx_root=tahoma_watchnow&ctx_cvs=uts.tcvs.home-canvas&ctx_proot=tahoma_watchnow&ctx_shelf=uts.shlf.gen.LiveSports",
 			},
@@ -925,9 +925,11 @@ export default class InjectBrand {
 	 */
 	InjectSports(shelves, channels, options) {
 		let config;
+		let profile;
 		switch (true) {
 			case options.settings.Brands.includes("tvs.sbd.241000") || options.settings.Brands.includes("tvs.sbd.7000"):
-				config = { ...this.#Config.epicShowcase, ...this.#Config.profiles.Sports, items: this.#Config.epicShowcase.items };
+				profile = this.#Config.profiles.Sports;
+				config = { ...this.#Config.epicShowcase, ...profile, items: this.#Config.epicShowcase.items };
 				break;
 			case options.settings.Brands.includes("edt.item.62327df1-6874-470e-98b2-a5bbeac509a2"):
 				config = this.#Config.bricks[0];
@@ -946,7 +948,7 @@ export default class InjectBrand {
 					case -1:
 						break;
 					default: {
-						const shelf = this.#BuildShelf(config, options, state);
+						const shelf = this.#BuildShelf(config, options, state, ["header.title"], Boolean(profile));
 						switch (shelf.items.length) {
 							case 0:
 								break;
@@ -1242,9 +1244,10 @@ export default class InjectBrand {
 	 * @param {BrandContext} options - 本次语言与品牌选择 / Locale and brand selection for this response.
 	 * @param {Object} [state] - 任一已知模板的已有对象；切换时仅继承其 items / Existing object in any known template; only its items are inherited when switching.
 	 * @param {string[]} [localizationPaths=["header.title"]] - 需要本地化的字段路径 / Field paths to localize.
+	 * @param {boolean} [replaceHeader=false] - 同 ID 时也用配置替换 header；保留行、卡片及其他状态 / Replace the header from config even for the same ID while retaining the shelf, cards and other state.
 	 * @returns {Object} 原位补齐的已有对象或新建对象；全关时不添加卡片 / Existing object supplemented in place or a new object; no cards are added when all brands are disabled.
 	 */
-	#BuildShelf(config, { locale, settings }, state, localizationPaths = ["header.title"]) {
+	#BuildShelf(config, { locale, settings }, state, localizationPaths = ["header.title"], replaceHeader = false) {
 		let shelf;
 		switch (state?.id === config.id) {
 			case true:
@@ -1252,23 +1255,25 @@ export default class InjectBrand {
 				break;
 			default:
 				shelf = { ...config, items: [...(state?.items ?? [])] };
-				switch (config.header) {
-					case undefined:
-						break;
-					default:
-						shelf.header = {
-							...config.header,
-							...(config.header.entity ? { entity: { ...config.header.entity, ...(config.header.entity.image ? { image: { ...config.header.entity.image } } : {}) } } : {}),
-							...(config.header.images ? { images: Object.fromEntries(Object.entries(config.header.images).map(([key, image]) => [key, { ...image }])) } : {}),
-						};
-						break;
-				}
 				switch (config.cachingPolicy) {
 					case undefined:
 						break;
 					default:
 						shelf.cachingPolicy = { ...config.cachingPolicy };
 						break;
+				}
+				break;
+		}
+		switch (config.header) {
+			case undefined:
+				break;
+			default:
+				if (shelf !== state || replaceHeader) {
+					shelf.header = {
+						...config.header,
+						...(config.header.entity ? { entity: { ...config.header.entity, ...(config.header.entity.image ? { image: { ...config.header.entity.image } } : {}) } } : {}),
+						...(config.header.images ? { images: Object.fromEntries(Object.entries(config.header.images).map(([key, image]) => [key, { ...image }])) } : {}),
+					};
 				}
 				break;
 		}
