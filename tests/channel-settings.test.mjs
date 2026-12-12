@@ -22,7 +22,7 @@ for (const platform of ["iphone", "ipad", "atv", "desktop"]) {
 		for (const [id, brand] of Object.entries(fixtures.channels.data.channels)) assert.deepEqual(channels[id], brand);
 		const brand = channels[brandId];
 		assert.equal(brand.type, "Brand");
-		assert.equal(brand.url, `https://tv.apple.com/us/channel/lumen/${brandId}`);
+		assert.equal(brand.url, `https://tv.apple.com/us/channel/lumen/${brandId}?ctx_brand=${brandId}`);
 		assert.equal(brand.isApSubscription, true);
 		assert.equal(brand.isFirstParty, true);
 		assert.equal(brand.isSubscribed, false);

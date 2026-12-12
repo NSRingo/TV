@@ -463,7 +463,7 @@ export default class InjectBrand {
 
 				id: "tvs.sbd.lumen",
 				name: "Lumen",
-				url: "https://tv.apple.com/us/channel/lumen/{id}",
+				url: "https://tv.apple.com/us/channel/lumen/{id}?ctx_brand={id}",
 				searchURL: "https://www.lumen.ax/api/appletv/v1/search",
 				website: "https://www.lumen.ax/",
 				hexColor: "#080809",
@@ -1504,7 +1504,7 @@ export default class InjectBrand {
 			title: config.title ?? state?.title ?? config.name,
 			type: config.type ?? "Brand",
 			flavor: config.flavor ?? "FullBleed",
-			url: (config.url ?? `https://tv.apple.com/us/channel/{id}`).replace("{id}", config.id),
+			url: (config.url ?? `https://tv.apple.com/us/channel/{id}`).replaceAll("{id}", config.id),
 			searchURL: config.searchURL ?? state?.searchURL,
 			intents: [...(config.intents ?? state?.intents ?? ["NAVIGATE"])],
 			isPinned: state?.isPinned ?? config.isPinned ?? false,

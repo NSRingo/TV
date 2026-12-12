@@ -204,6 +204,7 @@ for (const fixture of channelTypes.samples) {
 			const brand = itemOf(body);
 			assert.equal(brand.id, brandId);
 			assert.equal(brand.name, "Lumen");
+			assert.equal(brand.url, `https://tv.apple.com/us/channel/lumen/${brandId}?ctx_brand=${brandId}`);
 			assert.equal(brand, body.data.channels[brandId]);
 			// Lumen 按配置的 Channel 类型派生原生频道标志与平台宿主。
 			const expected = fixture.metadata;
@@ -246,7 +247,7 @@ test("configuration uses the configured US template and preserves it on repeated
 	};
 	injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "ipad", settings });
 	const tab = body.data.applicationProps.tabs[1].subTabs[0];
-	assert.equal(tab.target.url, `https://tv.apple.com/us/channel/lumen/${brandId}`);
+	assert.equal(tab.target.url, `https://tv.apple.com/us/channel/lumen/${brandId}?ctx_brand=${brandId}`);
 	assert.deepEqual(tab.universalLinks, [tab.target.url]);
 	const once = structuredClone(body);
 	injector.InjectUTSConfigurationChannelsAndApps(body, { pfm: "ipad", settings });
@@ -272,7 +273,7 @@ test("new structures use configured US templates and preserve the existing chann
 			{ headers: { "Content-Type": "application/json" }, body: JSON.stringify(path === "/uts/v3/configurations" ? body : {}) },
 		);
 		const actual = JSON.parse(response.body);
-		assert.equal(actual.data.channels[brandId].url, `https://tv.apple.com/us/channel/lumen/${brandId}`);
+		assert.equal(actual.data.channels[brandId].url, `https://tv.apple.com/us/channel/lumen/${brandId}?ctx_brand=${brandId}`);
 		const categories = actual.data.canvas?.shelves ?? [actual.data.shelf].filter(Boolean);
 		for (const shelf of categories.filter(({ id }) => id.startsWith("uts.col.search."))) assert.match(shelf.header.url, /^https:\/\/tv.apple.com\/us\/shelf\//);
 	}
@@ -294,7 +295,7 @@ test("configuration prepends a shared complete Brand target and preserves unrela
 	assert.equal(tab.subTabs[0].hexColor, "#080809");
 	assert.deepEqual(tab.subTabs[0].images.defaultImage, lumenSidebarImage);
 	assert.notEqual(tab.subTabs[0].images.defaultImage, body.data.channels[brandId].images.appIcon);
-	assert.deepEqual(tab.subTabs[0].universalLinks, ["https://tv.apple.com/us/channel/lumen/tvs.sbd.lumen"]);
+	assert.deepEqual(tab.subTabs[0].universalLinks, ["https://tv.apple.com/us/channel/lumen/tvs.sbd.lumen?ctx_brand=tvs.sbd.lumen"]);
 	assert.equal(tab.subTabs[0].target, body.data.channels[brandId]);
 	assert.equal(tab.subTabs[1], original);
 	assert.equal(body.data.channels[brandId].type, "Brand");
@@ -519,7 +520,7 @@ for (const fixture of fixtures.search.filter(({ stage }) => stage === "landing")
 			const item = actual.data.canvas.shelves[0].items[0];
 			assert.equal(item.id, brandId);
 			assert.equal(item.type, "Brand");
-			assert.equal(item.url, `https://tv.apple.com/us/channel/lumen/${brandId}`);
+			assert.equal(item.url, `https://tv.apple.com/us/channel/lumen/${brandId}?ctx_brand=${brandId}`);
 			assert.equal(
 				actual.data.canvas.shelves.some(({ id }) => id === "uts.col.search.BR"),
 				false,

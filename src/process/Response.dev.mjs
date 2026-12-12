@@ -232,6 +232,8 @@ export async function Response($request, $response) {
 					}
 					break;
 			}
+			const searchScope = ["/uts/v3/search", "/uts/v3/search/landing", "/uts/v3/canvases/Roots/tahoma_searchlanding", "/uts/v3/shelves/uts.col.search.TR", "/uts/v3/shelves/uts.col.search.BR"].includes(url.pathname);
+			if (url.hostname === "uts-api.itunes.apple.com" && Settings.Brands.includes("tvs.sbd.lumen")) applyLumenBrandContext(body, false, searchScope);
 			$response.body = JSON.stringify(body);
 			break;
 		case "application/protobuf":
@@ -245,6 +247,39 @@ export async function Response($request, $response) {
 	return $response;
 
 	/***************** Function *****************/
+	/**
+	 * 为 Lumen 入口及搜索页的 Lumen 结果补充品牌上下文，不修复其他后端链接。
+	 * Supply brand context to Lumen entries and search-page results without repairing other backend links.
+	 * @param {Object} value - 待原地处理的 JSON 值 / JSON value to update in place.
+	 * @param {boolean} inheritedScope - 当前值是否已位于目标实体中 / Whether this value is already within a target entity.
+	 * @param {boolean} searchScope - 当前响应是否属于搜索页或搜索分类 / Whether the response belongs to search or a search category.
+	 * @returns {Object} 原 JSON 值 / Original JSON value.
+	 */
+	function applyLumenBrandContext(value, inheritedScope = false, searchScope = false) {
+		if (value && typeof value === "object") {
+			const scope = inheritedScope || value.id === "tvs.sbd.lumen" || (searchScope && typeof value.id === "string" && value.id.startsWith("umc.cmc.lumen"));
+			if (scope) {
+				if (typeof value.url === "string" && value.url.startsWith("https://tv.apple.com/")) {
+					const link = new URL(value.url);
+					link.searchParams.set("ctx_brand", "tvs.sbd.lumen");
+					value.url = link.toString();
+				}
+				if (Array.isArray(value.universalLinks)) {
+					value.universalLinks = value.universalLinks.map(link => {
+						if (typeof link === "string" && link.startsWith("https://tv.apple.com/")) {
+							const navigation = new URL(link);
+							navigation.searchParams.set("ctx_brand", "tvs.sbd.lumen");
+							return navigation.toString();
+						}
+						return link;
+					});
+				}
+			}
+			for (const nested of Object.values(value)) applyLumenBrandContext(nested, scope, searchScope);
+		}
+		return value;
+	}
+
 	function setPlayable(playable, HLSUrl, FPSUrl) {
 		Console.log("☑️ Set Playable Content");
 		let assets = playable?.assets;
