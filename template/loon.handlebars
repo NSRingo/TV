@@ -21,7 +21,7 @@ response if ${url} ~= /^https:\/\/nsringo\.github\.io\/api\/TVKit(?:\?.*)?$/i th
 ^https?:\/\/play-edge-cdn\.itunes\.apple\.com header https://play-edge.itunes.apple.com
 
 [Script]
-http-request ^https:\/\/nsringo\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$ requires-body=1, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js, tag=PreferencePanes.API
+http-request ^https:\/\/nsringo\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$ requires-body=1, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js, tag=PreferencePanes.API
 http-request ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/request.bundle.js, requires-body=1, tag=📺 TVKit.uts.request, argument={{{scriptParams}}}
 http-response ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/response.bundle.js, requires-body=1, tag=📺 TVKit.uts.response, argument={{{scriptParams}}}
 http-request ^https?:\/\/umc-tempo-api\.apple\.com\/(v1|v2|v3)\/ script-path=https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/request.bundle.js, requires-body=1, tag=📺 TVKit.umc.request

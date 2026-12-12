@@ -21,7 +21,7 @@ DOMAIN,known-issues.apple.com,REJECT-DROP
 ^https:\/\/nsringo\.github\.io\/api\/TVKit(?:\?.*)?$ data-type=file data="https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/iRingo.TVKit.PreferencePanes.json" status-code=200 header="Content-Type:application/json; charset=utf-8|Cache-Control:no-store|X-PreferencePanes-Version:{{@package 'version'}}"
 
 [Script]
-PreferencePanes.API = type=http-request, pattern=^https:\/\/nsringo\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$, requires-body=1, max-size=65536, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.1/api.js
+PreferencePanes.API = type=http-request, pattern=^https:\/\/nsringo\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$, requires-body=1, max-size=65536, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js
 📺 TVKit.uts.request = type=http-request, pattern=^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/, requires-body=1, script-path=https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/request.bundle.js, argument={{{scriptParams}}}
 📺 TVKit.uts.response = type=http-response, pattern=^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/, requires-body=1, script-path=https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/response.bundle.js, argument={{{scriptParams}}}
 📺 TVKit.umc.request = type=http-request, pattern=^https?:\/\/umc-tempo-api\.apple\.com\/(v1|v2|v3)\/, requires-body=1, script-path=https://github.com/NSRingo/TVKit/releases/download/v{{@package 'version'}}/request.bundle.js, argument=
